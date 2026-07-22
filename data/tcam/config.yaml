@@ -1,0 +1,53 @@
+# ── The Campus at Marlborough — Property Configuration ────────────────────────
+# data/tcam/config.yaml
+#
+# To onboard a new property:
+#   1. Create data/{property_code}/ folder
+#   2. Copy this file, rename to config.yaml, update every field
+#   3. The property selector in the sidebar will auto-discover it
+# ─────────────────────────────────────────────────────────────────────────────
+
+property_code:         tcam
+property_name:         BH TCAM Owner LLC
+property_display_name: The Campus at Marlborough
+property_address:      The Campus at Marlborough, Marlborough, MA
+
+# ── Buildings / pro-rata allocation schedule ──────────────────────────────────
+# share_pct values sourced from Ryan's 2025 CAM true-up (2025 GL - RCW.xlsx,
+# 'Building Summary' tab, "Pro-rata benchmark" row). Confirm annually —
+# these are typically re-derived from leased/leasable square footage.
+buildings:
+  - name:       Building 1
+    yardi_code: tcam-1
+    share_pct:  0.2770
+  - name:       Building 2
+    yardi_code: tcam-2
+    share_pct:  0.3167
+  - name:       Building 3
+    yardi_code: tcam-3
+    share_pct:  0.4063
+
+# Yardi property codes present in the GL export that are NOT part of the
+# CAM pool (e.g. ground/garage entities) — excluded entirely from analysis.
+excluded_property_codes:
+  - tcam-4
+  - tcam-g
+
+# ── Matching tolerances ────────────────────────────────────────────────────────
+# A multi-building reference group "ties" to the schedule above when every
+# building's actual share is within this many percentage points of its
+# configured share_pct (0.01 = within 1 point) AND each building's dollar
+# amount is within tie_tolerance_dollars of its pro-rata-implied share.
+tie_tolerance_pct:     0.01
+tie_tolerance_dollars: 1.00
+
+# ── Keyword flags ─────────────────────────────────────────────────────────────
+# Leave unset to use the tool's default list (reclass, rcls, reversal of,
+# reversed by, recode, correcting entry). Override here if TCAM's PM uses
+# different conventions in Yardi descriptions.
+# flag_keywords:
+#   - reclass
+#   - rcls
+
+# ── Output naming ─────────────────────────────────────────────────────────────
+file_prefix: TCAM

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+*.xlsx
+*.xls
+!data/
+!data/**
+.env
+.claude/settings.local.json
