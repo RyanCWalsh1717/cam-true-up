@@ -181,6 +181,57 @@ _NEXUS_CATEGORY_LABELS = {
 }
 
 
+def build_nexus_split_sheet(wb, cfg: PropertyConfig, anomalies: list):
+    ws = wb.create_sheet('Nexus Split Check')
+    building_codes = [b.yardi_code for b in cfg.buildings]
+
+    headers = ['Invoice #', 'Invoice Date', 'Vendor', 'Account', 'Account Name', 'Total $',
+               'Missing Building(s)', 'Established Pattern (# invoices)']
+    for code in building_codes:
+        headers += [f'{code} Actual $', f'{code} Suggested $']
+    headers += ['Description', 'Action', 'Notes']
+    ws.append(headers)
+    _style_header(ws, 1, len(headers))
+
+    anomalies_sorted = sorted(anomalies, key=lambda a: (a.invoice_date or date.min, a.vendor, a.invoice_number))
+    for a in anomalies_sorted:
+        row = [a.invoice_number, a.invoice_date.isoformat() if a.invoice_date else '', a.vendor,
+               a.account_code, a.account_name, a.total_amount,
+               ', '.join(a.missing_buildings), a.pattern_invoice_count]
+        for code in building_codes:
+            row.append(a.actual_amounts.get(code))
+            row.append(a.suggested_amounts.get(code))
+        row += [a.description, '', '']
+        ws.append(row)
+
+    n = ws.max_row
+    action_col = len(headers) - 1
+    notes_col = len(headers)
+    for r in range(2, n + 1):
+        for c in range(1, len(headers) + 1):
+            ws.cell(row=r, column=c).font = _BODY_FONT
+        ws.cell(row=r, column=len(headers) - 2).alignment = _WRAP
+        ws.cell(row=r, column=action_col).fill = _INPUT_FILL
+        ws.cell(row=r, column=notes_col).fill = _INPUT_FILL
+
+    from openpyxl.worksheet.datavalidation import DataValidation
+    dv = DataValidation(
+        type='list',
+        formula1='"Confirmed OK — no action,Correct to pro-rata split,Needs PM follow-up"',
+        allow_blank=True,
+    )
+    ws.add_data_validation(dv)
+    dv.add(f'{get_column_letter(action_col)}2:{get_column_letter(action_col)}{max(n,2)}')
+
+    widths = {'A': 16, 'B': 12, 'C': 22, 'D': 10, 'E': 24, 'F': 12, 'G': 16, 'H': 14}
+    widths[get_column_letter(len(headers) - 2)] = 34
+    widths[get_column_letter(action_col)] = 28
+    widths[get_column_letter(notes_col)] = 26
+    _autosize(ws, widths)
+    ws.freeze_panes = 'A2'
+    return ws
+
+
 def build_nexus_sheet(wb, findings: list, nexus_stats: dict):
     ws = wb.create_sheet('Nexus vs GL')
     headers = ['Invoice #', 'Invoice Date', 'Vendor', 'Building', 'Account', 'Account Name',
@@ -242,7 +293,8 @@ def build_nexus_sheet(wb, findings: list, nexus_stats: dict):
 
 
 def build_summary_sheet(wb, cfg: PropertyConfig, det: DetectionResult, source_file: str, period_label: str,
-                         nexus_findings: Optional[list] = None, nexus_stats: Optional[dict] = None):
+                         nexus_findings: Optional[list] = None, nexus_stats: Optional[dict] = None,
+                         split_anomalies: Optional[list] = None):
     ws = wb.create_sheet('Summary', 0)
     ws.column_dimensions['A'].width = 42
     ws.column_dimensions['B'].width = 40
@@ -271,6 +323,13 @@ def build_summary_sheet(wb, cfg: PropertyConfig, det: DetectionResult, source_fi
             ('Nexus vs GL findings (see Nexus vs GL tab)', len(nexus_findings)),
         ]
 
+    if split_anomalies is not None:
+        rows += [
+            ('', ''),
+            ('Nexus invoices coded to fewer buildings than their vendor/account norm '
+             '(see Nexus Split Check tab)', len(split_anomalies)),
+        ]
+
     rows += [
         ('', ''),
         ('HOW TO USE THIS FILE', ''),
@@ -296,18 +355,23 @@ def generate_review_queue(
     output_path: str,
     nexus_findings: Optional[list] = None,
     nexus_stats: Optional[dict] = None,
+    split_anomalies: Optional[list] = None,
 ) -> str:
     """
     Build and save the review-queue workbook. Returns output_path.
     nexus_findings/nexus_stats (from nexus_gl_reconciler.reconcile) are
     optional — pass both to add the 'Nexus vs GL' tab.
+    split_anomalies (from nexus_gl_reconciler.detect_split_anomalies) is
+    optional — pass it to add the 'Nexus Split Check' tab.
     """
     wb = openpyxl.Workbook()
     wb.remove(wb.active)
-    build_summary_sheet(wb, cfg, det, source_file, period_label, nexus_findings, nexus_stats)
+    build_summary_sheet(wb, cfg, det, source_file, period_label, nexus_findings, nexus_stats, split_anomalies)
     build_reallocation_sheet(wb, cfg, det.reallocation_candidates)
     build_keyword_sheet(wb, det.keyword_flags)
     if nexus_findings is not None:
         build_nexus_sheet(wb, nexus_findings, nexus_stats or {})
+    if split_anomalies is not None:
+        build_nexus_split_sheet(wb, cfg, split_anomalies)
     wb.save(output_path)
     return output_path

@@ -187,3 +187,110 @@ def reconcile(
         'findings_count': len(findings),
     }
     return findings, stats
+
+
+# ---------------------------------------------------------------------------
+# Split-anomaly detection — is THIS invoice coded the way this vendor/account
+# is normally coded?
+# ---------------------------------------------------------------------------
+
+@dataclass
+class SplitAnomaly:
+    """
+    A Nexus invoice coded to fewer buildings than its own vendor+account
+    combination is normally split across — e.g. a shared payroll invoice
+    that landed 100% on one building instead of the usual pro-rata split.
+    """
+    vendor: str
+    account_code: str
+    account_name: str
+    invoice_number: str
+    invoice_date: Optional[date]
+    total_amount: float
+    buildings_covered: List[str]
+    missing_buildings: List[str]
+    actual_amounts: Dict[str, float]
+    suggested_amounts: Dict[str, float]     # total_amount redistributed per the pro-rata schedule
+    pattern_invoice_count: int              # how many OTHER invoices for this vendor/account establish the full-building pattern
+    description: str
+
+
+def detect_split_anomalies(
+    nexus_lines: list,
+    cfg: PropertyConfig,
+    min_pattern_invoices: int = 2,
+) -> List[SplitAnomaly]:
+    """
+    Flags Nexus invoices coded to a subset of the configured buildings when
+    the SAME vendor + GL account combination is normally split across every
+    building. This is a within-Nexus check — it doesn't touch the GL at all
+    — so it catches coding mistakes at AP entry time, before they ever reach
+    the GL for the reconcile() check above to compare.
+
+    Only fires when at least `min_pattern_invoices` OTHER invoices for that
+    (vendor, account_code) cover every configured building AND that full-
+    coverage pattern is the majority for the group (not itself the rare
+    exception) — otherwise a vendor/account with genuinely no established
+    norm would get flagged on every invoice.
+    """
+    schedule = cfg.building_schedule
+    all_buildings = set(schedule.keys())
+    if len(all_buildings) < 2:
+        return []
+
+    incomplete = set(find_incomplete_extract_invoices(nexus_lines).keys())
+
+    # Keyed by (invoice_number, account_code) — NOT invoice_number alone.
+    # A single invoice routinely carries multiple GL codes (e.g. a payroll
+    # invoice with both 615110 RM-Pay/Wages and 637110 Admin-Pay/Wages
+    # lines); keying by invoice number alone merges those into one bucket
+    # under whichever account the first line happened to carry, silently
+    # corrupting both the reported account and the dollar total.
+    by_invoice_account: Dict[Tuple[str, str], dict] = {}
+    for n in nexus_lines:
+        if n.invoice_number in incomplete:
+            continue
+        building = cfg.nexus_property_map.get(n.property_name.strip())
+        if not building or building not in all_buildings:
+            continue
+        key = (n.invoice_number, n.account_code)
+        rec = by_invoice_account.setdefault(key, {
+            'vendor': n.vendor, 'account_name': n.account_name,
+            'description': n.description, 'invoice_date': n.invoice_date,
+            'buildings': {},
+        })
+        rec['buildings'][building] = rec['buildings'].get(building, 0.0) + n.line_amount
+        if n.description and not rec['description']:
+            rec['description'] = n.description
+
+    groups: Dict[Tuple[str, str], list] = {}
+    for (inv, account_code), rec in by_invoice_account.items():
+        key = (rec['vendor'], account_code)
+        groups.setdefault(key, []).append((inv, rec))
+
+    anomalies: List[SplitAnomaly] = []
+    for (vendor, account_code), invoices in groups.items():
+        full_coverage = [(inv, rec) for inv, rec in invoices if set(rec['buildings']) == all_buildings]
+        partial_coverage = [(inv, rec) for inv, rec in invoices if set(rec['buildings']) != all_buildings]
+
+        if len(full_coverage) < min_pattern_invoices:
+            continue
+        if len(full_coverage) < len(partial_coverage):
+            continue  # full-building coverage isn't actually the norm for this vendor/account
+
+        for inv, rec in partial_coverage:
+            total = sum(rec['buildings'].values())
+            covered = sorted(rec['buildings'].keys())
+            missing = sorted(all_buildings - set(covered))
+            anomalies.append(SplitAnomaly(
+                vendor=vendor, account_code=account_code,
+                account_name=rec['account_name'], invoice_number=inv,
+                invoice_date=rec['invoice_date'], total_amount=round(total, 2),
+                buildings_covered=covered, missing_buildings=missing,
+                actual_amounts={b: round(v, 2) for b, v in rec['buildings'].items()},
+                suggested_amounts={b: round(total * schedule[b], 2) for b in all_buildings},
+                pattern_invoice_count=len(full_coverage),
+                description=rec['description'],
+            ))
+
+    return anomalies

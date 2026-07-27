@@ -80,17 +80,34 @@ pipeline/
                                   percentage/dollar tolerance breach).
                                   Separately flags keyword matches.
 
-  nexus_gl_reconciler.py          Optional second detector: cross-checks
-                                  Nexus AP detail (coding intent at invoice
-                                  entry) against the posted GL, joined on
-                                  invoice number == GL reference, per
-                                  (building, account). Two data-quality
-                                  guards before flagging anything: excludes
-                                  invoices where the Nexus export's own lines
-                                  don't sum to its Invoice Total (incomplete
-                                  extract) and invoices dated outside the
-                                  GL's own date range (scope mismatch) —
-                                  both reported in stats, not silently dropped.
+  nexus_gl_reconciler.py          Two optional Nexus-based detectors:
+                                  reconcile() cross-checks Nexus AP detail
+                                  (coding intent at invoice entry) against
+                                  the posted GL, joined on invoice number ==
+                                  GL reference, per (building, account). Two
+                                  data-quality guards before flagging
+                                  anything: excludes invoices where the
+                                  Nexus export's own lines don't sum to its
+                                  Invoice Total (incomplete extract) and
+                                  invoices dated outside the GL's own date
+                                  range (scope mismatch) — both reported in
+                                  stats, not silently dropped.
+                                  detect_split_anomalies() checks within
+                                  Nexus alone (no GL involved): for each
+                                  (vendor, account_code) that's normally
+                                  split across every configured building,
+                                  flags any invoice from that combination
+                                  coded to fewer buildings than its own
+                                  established norm — e.g. a shared payroll
+                                  invoice that landed 100% on one building.
+                                  Keyed by (invoice_number, account_code),
+                                  NOT invoice_number alone — a single invoice
+                                  routinely carries multiple GL codes (a
+                                  payroll invoice with both 615110 RM-Pay/
+                                  Wages and 637110 Admin-Pay/Wages lines);
+                                  keying by invoice number alone merges them
+                                  into one bucket under whichever account the
+                                  first line happened to carry.
 
   review_queue_builder.py         Builds the workbook Ryan fills in: one row
                                   per exception (not per transaction), with a
@@ -182,6 +199,33 @@ Run against the real 2025 TCAM files (`Report Results.csv`, 4,289 lines /
   feed `workbook_generator.py`'s adjustment-line generator the way
   Reallocation Exceptions and Keyword Flags dispositions do. Wire that up if
   Ryan wants confirmed Nexus findings to auto-generate missing GL entries.
+
+## Nexus Split-Anomaly Detector — Validation Notes
+
+Found via a real example Ryan gave: JLL payroll invoices (615110 RM-Pay/Wages)
+for Aug–Oct 2025 were coded 100% to Building 1 in Nexus instead of the usual
+3-way pro-rata split. `detect_split_anomalies()` catches this by comparing
+each invoice's building coverage against the established norm for its own
+(vendor, account_code) — no hardcoded "this account should always split"
+rule, since that norm doesn't hold for every account.
+
+Caught the exact 7 invoices (~$157,749 total), correctly using the 21 other
+JLL/615110 invoices that DO span all 3 buildings as the established pattern.
+Across the whole 2025 file it found 108 total anomalies across many vendor/
+account combinations — worth Ryan's eye on the false-positive rate at scale
+(e.g. a vendor that legitimately does one-off single-building repairs
+alongside occasional multi-building ones could trip this if the multi-
+building instances happen to hit `min_pattern_invoices`).
+
+**Bug fixed during development**: the first version keyed invoices by
+invoice_number alone. A single payroll invoice carries both 615110 and
+637110 lines, so that silently merged both accounts' dollar amounts into
+one bucket under whichever account the first line happened to carry —
+findings looked plausible (right invoice numbers, right pattern) but wrong
+account codes and merged totals. Fixed by keying on (invoice_number,
+account_code). Worth remembering when extending this: anything joining on
+invoice/reference number alone should assume multiple GL codes per invoice
+are the norm, not the exception, for this data.
 
 ## Known Limitations
 

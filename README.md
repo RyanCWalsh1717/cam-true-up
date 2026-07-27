@@ -29,6 +29,13 @@ lines that actually need a judgment call.
    own lines don't sum to its own Invoice Total (an incomplete extract, not
    a GL error) and invoices dated outside the GL export's date range (a
    scope mismatch) are excluded and reported separately, not flagged.
+   Separately, it also checks *within* Nexus alone: for each vendor+GL
+   account combination that's normally split across every building (e.g. a
+   shared payroll invoice), it flags any invoice from that same combination
+   that landed on only one building instead — catching AP-entry miscodes
+   before they ever reach the GL. On the 2025 TCAM file this caught 7 JLL
+   payroll invoices (~$157,749) coded 100% to Building 1 for a 3-month
+   stretch, instead of the usual pro-rata split.
 4. **Produces a Review Queue workbook** — a short list of exceptions, not a
    line-by-line audit log — where you fill in one Action column per row.
 5. **Generates the final workbook** (Consolidated / Summary / Summary

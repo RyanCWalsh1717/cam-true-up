@@ -28,7 +28,7 @@ from property_config import discover_properties, PropertyConfig  # noqa: E402
 from parsers.yardi_gl import parse_gl  # noqa: E402
 from parsers.nexus_ap_detail import parse_nexus_detail  # noqa: E402
 from cam_true_up_engine import run_detection  # noqa: E402
-from nexus_gl_reconciler import reconcile as reconcile_nexus  # noqa: E402
+from nexus_gl_reconciler import reconcile as reconcile_nexus, detect_split_anomalies  # noqa: E402
 from review_queue_builder import generate_review_queue  # noqa: E402
 from workbook_generator import (  # noqa: E402
     load_reallocation_dispositions, load_keyword_dispositions,
@@ -95,12 +95,13 @@ with tab1:
                 parsed = parse_gl(gl_path, sheet_name=sheet_name.strip() or None)
                 det = run_detection(parsed.all_transactions, cfg1)
 
-                nexus_findings, nexus_stats = None, None
+                nexus_findings, nexus_stats, split_anomalies = None, None, None
                 if nexus_file:
                     nexus_path = _save_upload(nexus_file)
                     try:
                         nexus_lines = parse_nexus_detail(nexus_path)
                         nexus_findings, nexus_stats = reconcile_nexus(nexus_lines, parsed.all_transactions, cfg1)
+                        split_anomalies = detect_split_anomalies(nexus_lines, cfg1)
                     finally:
                         os.unlink(nexus_path)
             finally:
@@ -112,6 +113,7 @@ with tab1:
         st.session_state["period_label"] = period_label or parsed.metadata.period
         st.session_state["nexus_findings"] = nexus_findings
         st.session_state["nexus_stats"] = nexus_stats
+        st.session_state["split_anomalies"] = split_anomalies
 
     det = st.session_state.get("det")
     if det:
@@ -129,17 +131,23 @@ with tab1:
 
         nexus_findings = st.session_state.get("nexus_findings")
         nexus_stats = st.session_state.get("nexus_stats")
+        split_anomalies = st.session_state.get("split_anomalies")
         if nexus_findings is not None:
-            st.metric("Nexus vs GL findings", f"{len(nexus_findings):,}",
-                      help=f"Checked {nexus_stats.get('nexus_invoices', 0):,} Nexus invoices against the GL. "
-                           f"{nexus_stats.get('incomplete_extract_invoice_count', 0)} invoices excluded "
-                           f"(incomplete Nexus extract, not a GL issue).")
+            nc1, nc2 = st.columns(2)
+            nc1.metric("Nexus vs GL findings", f"{len(nexus_findings):,}",
+                       help=f"Checked {nexus_stats.get('nexus_invoices', 0):,} Nexus invoices against the GL. "
+                            f"{nexus_stats.get('incomplete_extract_invoice_count', 0)} invoices excluded "
+                            f"(incomplete Nexus extract, not a GL issue).")
+            nc2.metric("Nexus split anomalies", f"{len(split_anomalies):,}",
+                       help="Invoices coded to fewer buildings than that vendor/account is normally split "
+                            "across — e.g. a shared payroll invoice landing 100% on one building.")
 
         with tempfile.NamedTemporaryFile(delete=False, suffix='.xlsx') as tmp_out:
             generate_review_queue(
                 det, st.session_state["cfg1"], st.session_state["gl_filename"],
                 st.session_state["period_label"], tmp_out.name,
                 nexus_findings=nexus_findings, nexus_stats=nexus_stats,
+                split_anomalies=split_anomalies,
             )
             with open(tmp_out.name, 'rb') as f:
                 data = f.read()
