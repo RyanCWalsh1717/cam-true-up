@@ -3,11 +3,13 @@ CAM True-Up — Streamlit app
 =============================
 Two steps:
 
-  1. Generate Review Queue — upload the raw Yardi GL export for the period.
-     The engine auto-confirms multi-building splits that already tie to the
-     property's pro-rata schedule, and surfaces only the genuine exceptions
-     (mismatched splits + reclass/reversal-keyword hits) in a downloadable
-     review-queue workbook.
+  1. Generate Review Queue — upload the raw Yardi GL export for the period,
+     and optionally a Nexus AP detail export. The engine auto-confirms
+     multi-building splits that already tie to the property's pro-rata
+     schedule, and surfaces only the genuine exceptions (mismatched splits,
+     reclass/reversal-keyword hits, and — if a Nexus file was supplied —
+     invoices where the AP coding doesn't match what landed in the GL) in a
+     downloadable review-queue workbook.
 
   2. Generate Final Workbook — upload that same GL export again, plus the
      review queue after you've filled in the Action column. Produces the
@@ -24,7 +26,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'pipeline'))
 
 from property_config import discover_properties, PropertyConfig  # noqa: E402
 from parsers.yardi_gl import parse_gl  # noqa: E402
+from parsers.nexus_ap_detail import parse_nexus_detail  # noqa: E402
 from cam_true_up_engine import run_detection  # noqa: E402
+from nexus_gl_reconciler import reconcile as reconcile_nexus  # noqa: E402
 from review_queue_builder import generate_review_queue  # noqa: E402
 from workbook_generator import (  # noqa: E402
     load_reallocation_dispositions, load_keyword_dispositions,
@@ -76,6 +80,12 @@ with tab1:
     sheet_name = st.text_input(
         "Sheet name (leave blank to use the active/first sheet)", value="", key="sheet1",
     )
+    nexus_file = st.file_uploader(
+        "Nexus AP detail export (.csv) — optional", type=["csv"], key="nexus_upload_1",
+        help="Invoice-line detail from Nexus (Vendor, Line Item Property Name, GL Code, "
+             "Invoice Number, Invoice Total, Line Amount, ...). If supplied, cross-checks "
+             "AP coding intent against what actually posted to the GL.",
+    )
     period_label = st.text_input("Period label (for the workbook header)", value="", key="period1")
 
     if gl_file and cfg1 and st.button("Run detection", type="primary"):
@@ -84,6 +94,15 @@ with tab1:
             try:
                 parsed = parse_gl(gl_path, sheet_name=sheet_name.strip() or None)
                 det = run_detection(parsed.all_transactions, cfg1)
+
+                nexus_findings, nexus_stats = None, None
+                if nexus_file:
+                    nexus_path = _save_upload(nexus_file)
+                    try:
+                        nexus_lines = parse_nexus_detail(nexus_path)
+                        nexus_findings, nexus_stats = reconcile_nexus(nexus_lines, parsed.all_transactions, cfg1)
+                    finally:
+                        os.unlink(nexus_path)
             finally:
                 os.unlink(gl_path)
 
@@ -91,6 +110,8 @@ with tab1:
         st.session_state["cfg1"] = cfg1
         st.session_state["gl_filename"] = gl_file.name
         st.session_state["period_label"] = period_label or parsed.metadata.period
+        st.session_state["nexus_findings"] = nexus_findings
+        st.session_state["nexus_stats"] = nexus_stats
 
     det = st.session_state.get("det")
     if det:
@@ -106,10 +127,19 @@ with tab1:
         st.info(f"Review queue: **{det.review_item_count:,} lines** need your input "
                 f"(down from {det.total_transaction_count:,} raw transactions).")
 
+        nexus_findings = st.session_state.get("nexus_findings")
+        nexus_stats = st.session_state.get("nexus_stats")
+        if nexus_findings is not None:
+            st.metric("Nexus vs GL findings", f"{len(nexus_findings):,}",
+                      help=f"Checked {nexus_stats.get('nexus_invoices', 0):,} Nexus invoices against the GL. "
+                           f"{nexus_stats.get('incomplete_extract_invoice_count', 0)} invoices excluded "
+                           f"(incomplete Nexus extract, not a GL issue).")
+
         with tempfile.NamedTemporaryFile(delete=False, suffix='.xlsx') as tmp_out:
             generate_review_queue(
                 det, st.session_state["cfg1"], st.session_state["gl_filename"],
                 st.session_state["period_label"], tmp_out.name,
+                nexus_findings=nexus_findings, nexus_stats=nexus_stats,
             )
             with open(tmp_out.name, 'rb') as f:
                 data = f.read()

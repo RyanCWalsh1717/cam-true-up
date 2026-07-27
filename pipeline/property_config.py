@@ -82,6 +82,15 @@ class PropertyConfig:
     # Empty = all expense accounts (6xxxxx) in scope.
     cam_account_prefixes: List[str] = field(default_factory=list)
 
+    # ── Nexus AP detail cross-check ───────────────────────────────────────────
+    # Maps the property label used in Nexus AP exports (Line Item Property
+    # Name column) to the matching Yardi building code used in the GL.
+    # Nexus property names not listed here are treated as out of CAM scope
+    # (e.g. a 4th building, garage entity, or an unrelated property that
+    # happens to share a vendor/invoice batch) and are dropped with a count
+    # reported, same as excluded_property_codes on the GL side.
+    nexus_property_map: Dict[str, str] = field(default_factory=dict)
+
     # ── Output naming ──────────────────────────────────────────────────────────
     file_prefix: str = 'CAM'
 
@@ -121,6 +130,9 @@ class PropertyConfig:
                 [str(k) for k in d['flag_keywords']] if d.get('flag_keywords') else None
             ),
             cam_account_prefixes     = [str(p) for p in (d.get('cam_account_prefixes') or [])],
+            nexus_property_map      = {
+                str(k): str(v) for k, v in (d.get('nexus_property_map') or {}).items()
+            },
             file_prefix              = str(d.get('file_prefix', 'CAM')),
         )
 

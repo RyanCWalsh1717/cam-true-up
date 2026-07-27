@@ -49,5 +49,17 @@ tie_tolerance_dollars: 1.00
 #   - reclass
 #   - rcls
 
+# ── Nexus AP detail cross-check ───────────────────────────────────────────────
+# Maps the "Line Item Property Name" label used in Nexus AP exports to the
+# Yardi building code used in the GL. Confirmed against the 2025 Nexus export
+# by matching dollar amounts to the GL for a sample invoice (Amazon Capital
+# Services, ref 1HMD-KNG4-C3Y4). Property names not listed here (e.g. a 4th
+# building/garage entity, or an unrelated property sharing a vendor batch)
+# are dropped from the reconciliation with a count reported.
+nexus_property_map:
+  "BH TCAM Owner LLC - 100": tcam-1
+  "BH TCAM Owner LLC - 350": tcam-2
+  "BH TCAM Owner LLC - 250": tcam-3
+
 # ── Output naming ─────────────────────────────────────────────────────────────
 file_prefix: TCAM

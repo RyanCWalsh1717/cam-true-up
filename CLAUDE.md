@@ -68,12 +68,29 @@ pipeline/
                                   = 'Property') and single-entity format.
                                   Returns GLTransaction/GLAccount/GLParseResult.
 
+    nexus_ap_detail.py            Nexus AP invoice-line-detail CSV parser
+                                   (Vendor, Line Item Property Name, GL Code,
+                                   Quantity, Invoice Number/Date/Total, Line
+                                   Amount, Description). Returns NexusLine.
+
   cam_true_up_engine.py           Detection: groups transactions by
                                   (control, reference); flags multi-building
                                   groups that don't tie to the configured
                                   pro-rata schedule (missing buildings OR
                                   percentage/dollar tolerance breach).
                                   Separately flags keyword matches.
+
+  nexus_gl_reconciler.py          Optional second detector: cross-checks
+                                  Nexus AP detail (coding intent at invoice
+                                  entry) against the posted GL, joined on
+                                  invoice number == GL reference, per
+                                  (building, account). Two data-quality
+                                  guards before flagging anything: excludes
+                                  invoices where the Nexus export's own lines
+                                  don't sum to its Invoice Total (incomplete
+                                  extract) and invoices dated outside the
+                                  GL's own date range (scope mismatch) —
+                                  both reported in stats, not silently dropped.
 
   review_queue_builder.py         Builds the workbook Ryan fills in: one row
                                   per exception (not per transaction), with a
@@ -100,6 +117,11 @@ data/
                                     (sourced from the 2025 true-up's Building
                                     Summary tab — confirm annually, typically
                                     re-derived from leased/leasable SF).
+                                    nexus_property_map confirmed by matching
+                                    dollar amounts to the GL for a sample
+                                    invoice (Amazon Capital Services,
+                                    ref 1HMD-KNG4-C3Y4): "- 100"=tcam-1,
+                                    "- 350"=tcam-2, "- 250"=tcam-3.
 ```
 
 ---
@@ -141,6 +163,25 @@ built into this tool yet — `cam_account_prefixes` in config.yaml is available
 as a scope filter but defaults to unrestricted (trusts the GL export is
 already scoped to CAM-eligible accounts, as Yardi GL Detail exports typically
 are when pulled for this purpose).
+
+## Nexus vs GL Reconciliation — Validation Notes
+
+Run against the real 2025 TCAM files (`Report Results.csv`, 4,289 lines /
+1,346 invoices; GL `2025 GL - RCW.xlsx`):
+- 81 invoices (6%) had an incomplete Nexus extract (lines don't sum to the
+  invoice's own total) — excluded, not flagged.
+- 0 invoices were out-of-period for this run, but the GL's actual date range
+  extended earlier than its "Jan 2025-Dec 2025" label (some transactions
+  dated in 2024) — the guard uses the GL's real transaction dates, not its
+  label, so this is intentional, not a bug.
+- After both guards: 289 findings, 288 `missing_in_gl` / 1 `amount_mismatch`,
+  spread across the full year (not clustered at period-end) — suggesting
+  genuine gaps rather than posting-lag timing artifacts, though Ryan should
+  still eyeball invoice_date on each before assuming that.
+- This tab is currently **read-only / informational** — findings here don't
+  feed `workbook_generator.py`'s adjustment-line generator the way
+  Reallocation Exceptions and Keyword Flags dispositions do. Wire that up if
+  Ryan wants confirmed Nexus findings to auto-generate missing GL entries.
 
 ## Known Limitations
 

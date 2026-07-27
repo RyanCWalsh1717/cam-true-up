@@ -19,9 +19,19 @@ lines that actually need a judgment call.
      schedule. Only the ones that **don't tie** are surfaced — most already do.
    - Any transaction whose description matches a review keyword (reclass,
      rcls, recode, etc).
-3. **Produces a Review Queue workbook** — a short list of exceptions, not a
+3. **(Optional) Cross-checks Nexus AP detail against the GL.** Nexus is the
+   source-of-truth coding *intent* at invoice entry (which building, which
+   GL account, what share of the invoice). Joining on invoice number == GL
+   reference catches things the pro-rata check alone can't: an invoice
+   coded in Nexus that never posted to the GL, a GL posting Nexus has no
+   record of (a likely miscode), or an amount that differs between the two.
+   Two guards keep this from crying wolf: invoices where the Nexus export's
+   own lines don't sum to its own Invoice Total (an incomplete extract, not
+   a GL error) and invoices dated outside the GL export's date range (a
+   scope mismatch) are excluded and reported separately, not flagged.
+4. **Produces a Review Queue workbook** — a short list of exceptions, not a
    line-by-line audit log — where you fill in one Action column per row.
-4. **Generates the final workbook** (Consolidated / Summary / Summary
+5. **Generates the final workbook** (Consolidated / Summary / Summary
    (Adjusted) / Building Summary) from your decisions, entirely via SUMIFS
    formulas so it recalculates if you change an Action and regenerate.
 
@@ -55,6 +65,10 @@ template) with:
   different conventions in Yardi descriptions
 
 No code changes needed — the property selector picks it up automatically.
+
+If you'll also cross-check Nexus AP detail, add `nexus_property_map` to the
+config mapping the "Line Item Property Name" label Nexus uses (e.g.
+`"BH TCAM Owner LLC - 100"`) to the matching Yardi building code.
 
 ## Validating against a prior manual review
 

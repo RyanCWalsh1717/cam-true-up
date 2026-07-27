@@ -11,7 +11,15 @@ Two tabs, one row per genuine exception (not one row per transaction):
   'Keyword Flags' — transactions matching a review keyword (reclass, rcls,
      etc). Ryan enters an Action + target building/account per row.
 
-A third 'Summary' tab records run metadata (source file, period, counts) so
+  'Nexus vs GL' (only when a Nexus AP detail export is supplied) — invoices
+     where what Nexus coded at AP entry doesn't match what landed in the GL:
+     missing_in_gl (coded in Nexus, never posted — or a timing lag if the
+     invoice date is near the GL export's cutoff), missing_in_nexus (posted
+     to the GL under a building/account Nexus has no record of — a likely
+     miscode), and amount_mismatch. Read-only reference tab for now — findings
+     here don't feed the adjustment-line generator in workbook_generator.py.
+
+A 'Summary' tab records run metadata (source file, period, counts) so
 the disposition-loader can sanity-check it's being fed the review queue that
 matches the GL it's about to apply to.
 
@@ -22,8 +30,8 @@ everything else is mechanical.
 from __future__ import annotations
 
 import os
-from datetime import datetime
-from typing import List
+from datetime import date, datetime
+from typing import List, Optional
 
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment
@@ -166,7 +174,75 @@ def build_keyword_sheet(wb, flags: list):
     return ws
 
 
-def build_summary_sheet(wb, cfg: PropertyConfig, det: DetectionResult, source_file: str, period_label: str):
+_NEXUS_CATEGORY_LABELS = {
+    'missing_in_gl': 'Coded in Nexus, not found in GL',
+    'missing_in_nexus': 'Posted to GL, not found in Nexus',
+    'amount_mismatch': 'Amount differs between Nexus and GL',
+}
+
+
+def build_nexus_sheet(wb, findings: list, nexus_stats: dict):
+    ws = wb.create_sheet('Nexus vs GL')
+    headers = ['Invoice #', 'Invoice Date', 'Vendor', 'Building', 'Account', 'Account Name',
+               'Issue', 'Nexus $', 'GL $', 'Difference $', 'Description',
+               'Action', 'Notes']
+    ws.append(headers)
+    _style_header(ws, 1, len(headers))
+
+    findings_sorted = sorted(findings, key=lambda f: (f.invoice_date or date.min, f.invoice_number))
+    for f in findings_sorted:
+        ws.append([
+            f.invoice_number, f.invoice_date.isoformat() if f.invoice_date else '', f.vendor,
+            f.building, f.account_code, f.account_name,
+            _NEXUS_CATEGORY_LABELS.get(f.category, f.category),
+            f.nexus_amount, f.gl_amount, round(f.nexus_amount - f.gl_amount, 2),
+            f.description, '', '',
+        ])
+
+    n = ws.max_row
+    for r in range(2, n + 1):
+        for c in range(1, len(headers) + 1):
+            ws.cell(row=r, column=c).font = _BODY_FONT
+        ws.cell(row=r, column=11).alignment = _WRAP
+        ws.cell(row=r, column=12).fill = _INPUT_FILL
+        ws.cell(row=r, column=13).fill = _INPUT_FILL
+
+    from openpyxl.worksheet.datavalidation import DataValidation
+    dv = DataValidation(
+        type='list',
+        formula1='"Confirmed OK — no action,Post missing GL entry,Reclass in GL,Needs PM follow-up"',
+        allow_blank=True,
+    )
+    ws.add_data_validation(dv)
+    dv.add(f'L2:L{max(n,2)}')
+
+    widths = {'A': 16, 'B': 12, 'C': 22, 'D': 10, 'E': 10, 'F': 24, 'G': 30,
+              'H': 12, 'I': 12, 'J': 12, 'K': 34, 'L': 26, 'M': 26}
+    _autosize(ws, widths)
+    ws.freeze_panes = 'A2'
+
+    if nexus_stats.get('unmapped_nexus_properties'):
+        note_row = n + 2
+        unmapped_str = ', '.join(f"{k} ({v})" for k, v in nexus_stats['unmapped_nexus_properties'].items())
+        ws.cell(row=note_row, column=1).value = (
+            f"Excluded {sum(nexus_stats['unmapped_nexus_properties'].values())} Nexus lines from "
+            f"properties not in this property's nexus_property_map (not part of the CAM pool): {unmapped_str}"
+        )
+        ws.cell(row=note_row, column=1).font = Font(name='Arial', size=9, italic=True)
+    if nexus_stats.get('incomplete_extract_invoice_count'):
+        note_row2 = n + 3
+        ws.cell(row=note_row2, column=1).value = (
+            f"Excluded {nexus_stats['incomplete_extract_invoice_count']} invoices where the Nexus export's own "
+            f"lines don't sum to its Invoice Total field (incomplete extract, not a GL error) — re-pull those "
+            f"specific invoices from Nexus if you want them checked."
+        )
+        ws.cell(row=note_row2, column=1).font = Font(name='Arial', size=9, italic=True)
+
+    return ws
+
+
+def build_summary_sheet(wb, cfg: PropertyConfig, det: DetectionResult, source_file: str, period_label: str,
+                         nexus_findings: Optional[list] = None, nexus_stats: Optional[dict] = None):
     ws = wb.create_sheet('Summary', 0)
     ws.column_dimensions['A'].width = 42
     ws.column_dimensions['B'].width = 40
@@ -186,9 +262,19 @@ def build_summary_sheet(wb, cfg: PropertyConfig, det: DetectionResult, source_fi
         ('Keyword-flagged transactions (see Keyword Flags tab)', len(det.keyword_flags)),
         ('', ''),
         ('Total lines requiring your review', det.review_item_count),
+    ]
+
+    if nexus_findings is not None:
+        rows += [
+            ('', ''),
+            ('Nexus AP detail invoices checked against GL', (nexus_stats or {}).get('nexus_invoices', 0)),
+            ('Nexus vs GL findings (see Nexus vs GL tab)', len(nexus_findings)),
+        ]
+
+    rows += [
         ('', ''),
         ('HOW TO USE THIS FILE', ''),
-        ('1. Review each row on the two exception tabs.', ''),
+        ('1. Review each row on the exception tabs.', ''),
         ('2. Fill in the yellow Action column (and overrides where applicable).', ''),
         ('3. Save this file and run the workbook generator with it to produce', ''),
         ('   the final Consolidated / Summary / Adjusted / Building Summary workbook.', ''),
@@ -208,12 +294,20 @@ def generate_review_queue(
     source_file: str,
     period_label: str,
     output_path: str,
+    nexus_findings: Optional[list] = None,
+    nexus_stats: Optional[dict] = None,
 ) -> str:
-    """Build and save the review-queue workbook. Returns output_path."""
+    """
+    Build and save the review-queue workbook. Returns output_path.
+    nexus_findings/nexus_stats (from nexus_gl_reconciler.reconcile) are
+    optional — pass both to add the 'Nexus vs GL' tab.
+    """
     wb = openpyxl.Workbook()
     wb.remove(wb.active)
-    build_summary_sheet(wb, cfg, det, source_file, period_label)
+    build_summary_sheet(wb, cfg, det, source_file, period_label, nexus_findings, nexus_stats)
     build_reallocation_sheet(wb, cfg, det.reallocation_candidates)
     build_keyword_sheet(wb, det.keyword_flags)
+    if nexus_findings is not None:
+        build_nexus_sheet(wb, nexus_findings, nexus_stats or {})
     wb.save(output_path)
     return output_path
