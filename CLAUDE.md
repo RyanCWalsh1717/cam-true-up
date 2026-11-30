@@ -227,6 +227,25 @@ account_code). Worth remembering when extending this: anything joining on
 invoice/reference number alone should assume multiple GL codes per invoice
 are the norm, not the exception, for this data.
 
+## Tenant Reconciliation (tab 3, `pipeline/recon/`, `views/tenant_recon.py`)
+
+Per-tenant operating-expense and real estate tax reconciliation from the gOS lease records (2026-11-30). Each lease's
+own terms, as the lease master records them, are applied to the year's pool: exclusions (by a GL account map a
+person confirms), management fee rate, gross-up, controllable cap (three compounding kinds), base year, share, part
+of the year billed, then less estimates billed = balance. Also: a capital-item recoverability check per lease, and
+statement deadlines / audit windows from `grp_records.calendar`. Output is a DRAFT workbook; nothing is sent.
+
+- Records: lease master folder (`CAM_LEASES_DIR`), budget-master actuals (`CAM_BUDGET_DIR`), property master
+  (`CAM_PROPERTY_DIR`); `records.refresh_from_store()` keeps `_schemas/` in step with the record store when
+  `GRP_RECORDS_DB` is set. Locally they default to the sibling repo clones.
+- Rules: only what records state; worked-out values say how; "not stated" never becomes 0. A lease with no
+  operating-expense terms in its record gets an "indicative" result, never a draft statement. Shares the lease does
+  not state are worked out from Yardi areas (Yardi governs areas) and the lease's stipulated building area is shown
+  beside them.
+- CLI: `python scripts/run_tenant_recon.py --property revlabs --year 2025 --tenancy-schedule <xlsx> --out <xlsx>`.
+- Tests: `python -m pytest tests/test_tenant_recon.py -q` (made-up records for every rule + a Rev Labs run when the
+  sibling record copies exist).
+
 ## Known Limitations
 
 - `tie_tolerance_pct` / `tie_tolerance_dollars` are global per property, not
