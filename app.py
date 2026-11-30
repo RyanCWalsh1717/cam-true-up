@@ -67,8 +67,7 @@ st.caption(
     "need a judgment call."
 )
 
-tab1, tab2 = st.tabs(["1. Generate Review Queue", "2. Generate Final Workbook"])
-
+tab1, tab2, tab3 = st.tabs(["1. Generate Review Queue", "2. Generate Final Workbook", "3. Tenant reconciliation"])
 # ── Tab 1: Generate Review Queue ──────────────────────────────────────────────
 with tab1:
     cfg1 = _property_picker("prop1")
@@ -217,3 +216,8 @@ with tab2:
             "Summary (Adjusted), and Building Summary tabs — all formula-driven, "
             "so it recalculates if you edit an Action and regenerate."
         )
+
+# ── Tab 3: per-tenant reconciliation from the lease records (views/tenant_recon.py) ──
+with tab3:
+    from views.tenant_recon import render as _render_tenant_recon  # noqa: E402
+    _render_tenant_recon()
