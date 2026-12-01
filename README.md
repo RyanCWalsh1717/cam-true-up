@@ -89,6 +89,37 @@ python scripts/validate_against_known_flags.py path/to/old_workbook.xlsx --prope
 This reports how many of the old flags actually tie to the pro-rata schedule
 (and so didn't need review), vs. how many the detector independently flags.
 
+## Azure hosting (grp-cam)
+
+Same pattern as grp-budget and grp-draws. `.github/workflows/master_grp-cam.yml` deploys every push to `master`:
+dependencies go into `.python_packages` on GitHub's runner, the lease / budget / property masters are checked out
+into `_schemas/` (where `pipeline/recon/records.py` reads them), grp-records and grp-core are installed, the tests
+and a headless run of `app.py` must pass, then the zip is deployed.
+
+1. **App Service** `grp-cam` (Linux, Python 3.12) on plan `asp-grp-linux`, resource group `rg-grp-apps`.
+   - Startup command: `python -m streamlit run app.py --server.port 8000 --server.address 0.0.0.0`
+   - App settings: `SCM_DO_BUILD_DURING_DEPLOYMENT=false`,
+     `PYTHONPATH=/home/site/wwwroot/.python_packages/lib/site-packages`,
+     `GRP_RECORDS_DB=postgresql://grp-cam@grp-records-db-cus.postgres.database.azure.com/grp_records`,
+     `SCM_MAX_ZIP_PACKAGE_COUNT=2`; Always On.
+   - `WEBSITE_RUN_FROM_PACKAGE=1` only **after** the first deploy has succeeded (saved before a failing deploy, the
+     app is down until a package lands), then redeploy.
+   - Leave `GRP_RECORDS_SOURCE` unset. Unset, the store is only compared with the deployed records (nothing is
+     written). `store` would rewrite `_schemas/`, which is read-only under run-from-package; that needs the records
+     copied to `/home/data` first (as Draws does with `GRP_SCHEMAS_LIVE`).
+2. **Identity:** system-assigned managed identity on. In the record store database it gets SELECT only, on the
+   same nine tables as grp-draws (drafts, entities, links, record_files, record_versions, records, review_items,
+   schema_gaps, source_files).
+3. **Authentication:** App Service Authentication, Microsoft (Entra) provider, same tenant; require sign-in.
+4. **Deploy secrets** (repo Settings > Secrets > Actions): `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`,
+   `AZURE_SUBSCRIPTION_ID` (a user-assigned identity with Website Contributor on `grp-cam`, federated credential
+   subject `repo:RyanCWalsh1717@278171605/cam-true-up@1309025148:ref:refs/heads/master`), and `CAM_REPOS_TOKEN`
+   (fine-grained PAT, Contents read-only on grp-lease-schema, grp-budget-schema, grp-property-schema,
+   grp-core-schema, grp-records). Lease and budget checkouts are required; the other three degrade gracefully
+   (grep the run log for "not checked out").
+
+The app writes only to the system temp folder (uploads, generated workbooks), never under `/home/site/wwwroot`.
+
 ## Architecture
 
 See [CLAUDE.md](CLAUDE.md) for the module layout and design notes.

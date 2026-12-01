@@ -1,0 +1,153 @@
+# Build and deploy to the Azure Web App grp-cam. Same pattern as grp-budget / grp-draws:
+#   - dependencies installed on GitHub's runner into .python_packages (no Oryx build on App Service)
+#   - one job, no artifacts (the account's Actions artifact quota is shared and has filled before)
+#   - build_info.json stamps the deployed commit
+# REQUIRES on the Web App: SCM_DO_BUILD_DURING_DEPLOYMENT=false and
+# PYTHONPATH=/home/site/wwwroot/.python_packages/lib/site-packages (README "Azure hosting").
+# Logs in as a user-assigned identity (Website Contributor on the app) through its federated credential for this
+# repo's master branch; repo secrets AZURE_CLIENT_ID / AZURE_TENANT_ID / AZURE_SUBSCRIPTION_ID hold its IDs (no
+# passwords). The credential's subject uses GitHub's immutable IDs:
+#   repo:RyanCWalsh1717@278171605/cam-true-up@1309025148:ref:refs/heads/master
+# CAM_REPOS_TOKEN: one fine-grained PAT, Contents read-only, on grp-lease-schema, grp-budget-schema,
+# grp-property-schema, grp-core-schema and grp-records.
+
+name: Build and deploy Python app to Azure Web App - grp-cam
+
+on:
+  push:
+    branches:
+      - 'master'
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python version
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      # The tenant reconciliation (tab 3) reads lease records and budget-master actuals from _schemas/, where
+      # pipeline/recon/records.py looks for them. These two are required: without them the tab has nothing to
+      # reconcile, so a missing token should stop the deploy rather than ship an empty tab.
+      - name: Check out grp-lease-schema
+        uses: actions/checkout@v7
+        with:
+          repository: RyanCWalsh1717/grp-lease-schema
+          token: ${{ secrets.CAM_REPOS_TOKEN }}
+          path: _schemas/grp-lease-schema
+
+      - name: Check out grp-budget-schema
+        uses: actions/checkout@v7
+        with:
+          repository: RyanCWalsh1717/grp-budget-schema
+          token: ${{ secrets.CAM_REPOS_TOKEN }}
+          path: _schemas/grp-budget-schema
+
+      # The property master gives the Yardi building area. continue-on-error: without it the tab says
+      # "property master not available" and works from the tenancy schedule's areas.
+      - name: Check out grp-property-schema
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          repository: RyanCWalsh1717/grp-property-schema
+          token: ${{ secrets.CAM_REPOS_TOKEN }}
+          path: _schemas/grp-property-schema
+
+      # grp_core: the building blocks the masters import (only needed when the record store checks the records).
+      # continue-on-error: without it the store comparison reports an error and the folders are read as deployed.
+      - name: Check out grp-core-schema
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          repository: RyanCWalsh1717/grp-core-schema
+          token: ${{ secrets.CAM_REPOS_TOKEN }}
+          path: _vendor/grp-core-schema
+
+      # grp-records: the record store library (records.refresh_from_store when GRP_RECORDS_DB is set) and the
+      # obligations calendar (statement deadlines, audit windows). continue-on-error: without it the dated list is
+      # empty and the page says so, and the records are read exactly as deployed.
+      - name: Check out grp-records
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          repository: RyanCWalsh1717/grp-records
+          token: ${{ secrets.CAM_REPOS_TOKEN }}
+          path: _vendor/grp-records
+
+      # A checkout that fails under continue-on-error leaves no folder, so each install is skipped when its folder
+      # is missing and the log says so (grep the run log for "not checked out").
+      - name: Install dependencies into .python_packages
+        run: |
+          python -m pip install --upgrade pip
+          T=".python_packages/lib/site-packages"
+          pip install --target="$T" -r requirements.txt
+          if [ -f _vendor/grp-records/pyproject.toml ]; then
+            pip install --target="$T" ./_vendor/grp-records
+          else
+            echo "::warning::grp-records not checked out: no record store sync, no obligations calendar"
+          fi
+          for d in _vendor/grp-core-schema _schemas/grp-lease-schema _schemas/grp-budget-schema _schemas/grp-property-schema; do
+            if [ -f "$d/pyproject.toml" ]; then
+              pip install --target="$T" --no-deps "./$d"
+            else
+              echo "::warning::$d not checked out"
+            fi
+          done
+          rm -rf _vendor
+
+      # The repo's tests, then a headless run of app.py (every tab renders without an exception). A failure stops
+      # the deploy, so a broken build never replaces the running app.
+      - name: Test
+        run: |
+          pip install pytest
+          PYTHONPATH=".python_packages/lib/site-packages" python -m pytest tests -q
+
+      - name: Smoke test (headless run of the app)
+        run: |
+          PYTHONPATH=".:.python_packages/lib/site-packages" python - <<'EOF'
+          from streamlit.testing.v1 import AppTest
+          at = AppTest.from_file("app.py", default_timeout=120).run()
+          assert not at.exception, [e.value for e in at.exception]
+          print(f"app.py ran headless: {len(at.tabs)} tabs, {len(at.error)} st.error messages")
+          EOF
+
+      - name: Stamp the build with its commit
+        run: |
+          printf '{"commit":"%s","branch":"%s","built_at":"%s","run_id":"%s"}\n' \
+            "${{ github.sha }}" "${{ github.ref_name }}" \
+            "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${{ github.run_id }}" > build_info.json
+
+      - name: Drop git metadata, tests and local-only files from the package
+        run: rm -rf .git .github .claude tests _schemas/*/.git _schemas/*/.github _schemas/*/tests
+
+      # The app runs straight from this zip (app setting WEBSITE_RUN_FROM_PACKAGE=1, set only AFTER the first deploy
+      # succeeds): App Service mounts it read-only at /home/site/wwwroot. Read-only means Python can't write .pyc
+      # files at startup, so compile them here (same Python 3.12 as the App Service; unchecked-hash .pyc files don't
+      # depend on file timestamps surviving the zip). The app writes only to the system temp folder (uploads,
+      # generated workbooks), never under wwwroot.
+      - name: Precompile Python for a fast first start
+        run: |
+          find . -name "__pycache__" -type d -prune -exec rm -rf {} +
+          python -m compileall -q -j 0 --invalidation-mode unchecked-hash . > /dev/null || true
+
+      - name: Login to Azure
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: 'Deploy to Azure Web App'
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: 'grp-cam'
+          slot-name: 'Production'
+          package: .
