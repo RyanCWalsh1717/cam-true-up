@@ -85,19 +85,56 @@ def from_budget_actual(record: dict) -> Pool:
                 revenue_total, revenue_detail, recovery, recovery_m)
 
 
-def from_gl(gl_result, year: int, cam_prefixes: tuple[str, ...] = ("6",)) -> Pool:
-    """A parsed Yardi GL Detail export -> Pool for `year`: each account's net change by month. Only accounts starting
-    with `cam_prefixes` (property expense) are kept; the GL Detail carries no section headings, so the account map's
-    proposals come from account names and numbers alone."""
+_MON = {m: i for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
+
+
+def _year_month(t) -> tuple[int, int] | None:
+    """The accounting period a GL line belongs to ('Jan-2025'), falling back to its transaction date. The period is
+    what the year's statements are built from: an invoice dated 12/20/2024 posted to January 2025 is a 2025 cost."""
+    p = str(getattr(t, "period", "") or "")
+    m = p.split("-")
+    if len(m) == 2 and m[0] in _MON and m[1].isdigit():
+        return int(m[1]), _MON[m[0]]
+    d = getattr(t, "date", None)
+    if isinstance(d, date):
+        return d.year, d.month
+    return None
+
+
+def from_gl(gl_result, year: int, cam_prefixes: tuple[str, ...] = ("6",), source: str = "Yardi GL Detail") -> Pool:
+    """A parsed GL (Yardi GL Detail, or MRI via parsers/mri_gl.py with cam_prefixes ("5", "6")) -> Pool for `year`:
+    each account's net change by accounting period. Only accounts starting with `cam_prefixes` (property expense)
+    are kept; the GL carries no section headings, so the account map's proposals come from account names and numbers
+    alone (and the chart's answers on file)."""
     acc: dict[str, PoolLine] = {}
     for t in gl_result.all_transactions:
         if not str(t.account_code).startswith(cam_prefixes):
             continue
-        d = t.date
-        if not isinstance(d, date) or d.year != year:
+        ym = _year_month(t)
+        if ym is None or ym[0] != year:
             continue
         ln = acc.setdefault(t.account_code, PoolLine(t.account_code, t.account_name, 0.0, [0.0] * 12, None))
-        ln.months[d.month - 1] += t.net_amount
+        ln.months[ym[1] - 1] += t.net_amount
         ln.amount += t.net_amount
     lines = [ln for ln in sorted(acc.values(), key=lambda x: x.account) if abs(ln.amount) > 0.005]
-    return Pool(year, lines, f"Yardi GL Detail {gl_result.metadata.source_file} ({gl_result.metadata.period})")
+    return Pool(year, lines, f"{source} {gl_result.metadata.source_file} ({gl_result.metadata.period})")
+
+
+def from_gl_file(path: str, year: int, entities: list[str] | None = None, sheet: str | None = None) -> Pool:
+    """Any supported GL export (Yardi GL Detail or MRI General Ledger) -> Pool for `year`. `entities` keeps only those
+    entity / building codes (e.g. ['tcam-1'] for Building 1's pool); None = all. `sheet` names the Yardi sheet when
+    the workbook holds more than the export (e.g. 'Report1')."""
+    import sys  # noqa: PLC0415
+    import os  # noqa: PLC0415
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from parsers.mri_gl import looks_like_mri, parse_mri_gl  # noqa: PLC0415
+    from parsers.yardi_gl import parse_gl  # noqa: PLC0415
+    if looks_like_mri(path):
+        gl, prefixes, source = parse_mri_gl(path), ("5", "6"), "MRI General Ledger"
+    else:
+        gl, prefixes, source = parse_gl(path, sheet_name=sheet), ("6",), "Yardi GL Detail"
+    if entities:
+        keep = {e.strip().lower() for e in entities}
+        gl.all_transactions = [t for t in gl.all_transactions if (t.entity or "").strip().lower() in keep]
+    return from_gl(gl, year, prefixes, source)

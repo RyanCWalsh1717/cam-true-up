@@ -1,0 +1,529 @@
+# Chart-of-accounts answers shared by every property on this chart (pipeline/recon/account_map.py).
+# Rows with confirmed_by were confirmed by Ryan Walsh on 2026-12-01 (Kardin-backed). Rows without it are still
+# PROPOSALS: they replace the name-based guess but are not confirmed.
+# A person confirms a row by adding confirmed_by / confirmed_on.
+# Chart: 275 Grove MRI (8-digit). Evidence: Kardin's 275 Grove 2024 expense schedules (YE Recon v9, 10 schedules;
+# Kardin names MRI accounts MR + first 4 digits) and the 2024 MRI General Ledger.
+'50300000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules); Kardin gross-up implies 87% variable'
+  exclusion: null
+  name: Cleaning Gen. Contract
+  pool: opex
+  variable_pct: 0.87
+'50400000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: not in any Kardin 275 Grove 2024 CAM schedule
+  exclusion: null
+  name: Window Cleaning
+  pool: excluded
+  variable_pct: 0.0
+'50500000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules); Kardin gross-up implies 100% variable'
+  exclusion: null
+  name: Rubbish Removal
+  pool: opex
+  variable_pct: 1.0
+'50600000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules); Kardin gross-up implies 87% variable'
+  exclusion: null
+  name: Cleaning Supplies
+  pool: opex
+  variable_pct: 0.87
+'50700000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Cleaning Other
+  pool: opex
+  variable_pct: 0.0
+'51100000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: R&M Payroll
+  pool: opex
+  variable_pct: 0.0
+'51400000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Electrical
+  pool: opex
+  variable_pct: 0.0
+'51500000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: HVAC
+  pool: opex
+  variable_pct: 0.0
+'51600000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Plumbing
+  pool: opex
+  variable_pct: 0.0
+'51700000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Elevators
+  pool: opex
+  variable_pct: 0.0
+'51800000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Roof Repairs
+  pool: opex
+  variable_pct: 0.0
+'52000000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Painting & Decoration
+  pool: opex
+  variable_pct: 0.0
+'52200000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Locks & Keys
+  pool: opex
+  variable_pct: 0.0
+'52300000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Exterminating
+  pool: opex
+  variable_pct: 0.0
+'52600000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: R&M Supplies
+  pool: opex
+  variable_pct: 0.0
+'52700000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: R&M Other
+  pool: opex
+  variable_pct: 0.0
+'52800000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Interior Landscaping
+  pool: opex
+  variable_pct: 0.0
+'52950000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: Exclude=Yes (tenant work orders billed directly)'
+  exclusion: charges_to_specific_tenants
+  name: Work Order Offset
+  pool: separately_billed
+  variable_pct: 0.0
+'53100000':
+  cap_category: utilities
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules); Kardin gross-up implies 60% variable; Kardin''s GL Adjust removes the tenant-metered part ($931,653 in 2024) - that adjustment comes
+    in separately'
+  exclusion: null
+  name: Electricity
+  pool: opex
+  variable_pct: 0.6
+'53500000':
+  cap_category: utilities
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules); Kardin gross-up implies 90% variable'
+  exclusion: null
+  name: Water & Sewer
+  pool: opex
+  variable_pct: 0.9
+'54500000':
+  cap_category: snow_and_ice
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Snow Removal
+  pool: opex
+  variable_pct: 0.0
+'54600000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Pk Lot/Garage Repair
+  pool: opex
+  variable_pct: 0.0
+'54700000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Landscaping
+  pool: opex
+  variable_pct: 0.0
+'55300000':
+  cap_category: security
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Security - Contract Svcs
+  pool: opex
+  variable_pct: 0.0
+'55450000':
+  cap_category: security
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Fire Safety
+  pool: opex
+  variable_pct: 0.0
+'55500000':
+  cap_category: security
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Security - Other
+  pool: opex
+  variable_pct: 0.0
+'60100000':
+  cap_category: taxes
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: Exclude=Yes in the CAM schedules (own RE tax recon)'
+  exclusion: null
+  name: Real Property Taxes
+  pool: taxes
+  variable_pct: 0.0
+'60200000':
+  cap_category: taxes
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: Exclude=Yes in the CAM schedules (own RE tax recon)'
+  exclusion: null
+  name: Personal Property Taxes
+  pool: taxes
+  variable_pct: 0.0
+'60300000':
+  cap_category: taxes
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: Exclude=Yes in the CAM schedules (own RE tax recon)'
+  exclusion: null
+  name: RE Tax Consulting Fees
+  pool: taxes
+  variable_pct: 0.0
+'60600000':
+  cap_category: insurance
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Property Insurance
+  pool: opex
+  variable_pct: 0.0
+'60700000':
+  cap_category: insurance
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Liability Insurance
+  pool: opex
+  variable_pct: 0.0
+'60900000':
+  cap_category: insurance
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Other Insurance Expense
+  pool: opex
+  variable_pct: 0.0
+'61100000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Administrative Payroll
+  pool: opex
+  variable_pct: 0.0
+'61450000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: not in any Kardin 275 Grove 2024 CAM schedule
+  exclusion: landlord_entity_costs
+  name: Audit Fees
+  pool: excluded
+  variable_pct: 0.0
+'61500000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: not in any Kardin 275 Grove 2024 CAM schedule
+  exclusion: landlord_entity_costs
+  name: Appraisals
+  pool: excluded
+  variable_pct: 0.0
+'61600000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: legal_fees_tenant_disputes
+  name: Legal Fees
+  pool: opex
+  variable_pct: 0.0
+'61610000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: not in any Kardin 275 Grove 2024 CAM schedule
+  exclusion: landlord_entity_costs
+  name: Fund Legal
+  pool: excluded
+  variable_pct: 0.0
+'61620000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: not in any Kardin 275 Grove 2024 CAM schedule
+  exclusion: null
+  name: Eng-Contract Services
+  pool: excluded
+  variable_pct: 0.0
+'61650000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: not in any Kardin 275 Grove 2024 CAM schedule
+  exclusion: null
+  name: Other Professional Fees
+  pool: excluded
+  variable_pct: 0.0
+'61700000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Travel & Entertainment
+  pool: opex
+  variable_pct: 0.0
+'61800000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Telephone
+  pool: opex
+  variable_pct: 0.0
+'61900000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: not in any Kardin 275 Grove 2024 CAM schedule
+  exclusion: marketing_costs
+  name: Marketing & Advertising
+  pool: excluded
+  variable_pct: 0.0
+'62100000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: General Office
+  pool: opex
+  variable_pct: 0.0
+'62200000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Admin. Supplies
+  pool: opex
+  variable_pct: 0.0
+'62300000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules); 2024 GL $130,844 vs Kardin $136,675 - the $5,831 is explained at tie-out'
+  exclusion: null
+  name: Admin. Other
+  pool: opex
+  variable_pct: 0.0
+'62350000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: not in any Kardin 275 Grove 2024 CAM schedule
+  exclusion: landlord_entity_costs
+  name: Fund Admin
+  pool: excluded
+  variable_pct: 0.0
+'62400000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: License & Permit Fees
+  pool: opex
+  variable_pct: 0.0
+'62500000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Postage
+  pool: opex
+  variable_pct: 0.0
+'62501000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: not in any Kardin 275 Grove 2024 CAM schedule (MRI 'Non-Esc' = non-escalatable)
+  exclusion: null
+  name: Admin - Non-Escl
+  pool: excluded
+  variable_pct: 0.0
+'63100000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules); Kardin gross-up implies 100% variable'
+  exclusion: null
+  name: Property Management Fees
+  pool: opex
+  variable_pct: 1.0
+'64100000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin 275 Grove 2024: in the CAM pool (6 of 6 schedules)'
+  exclusion: null
+  name: Other Expenses
+  pool: opex
+  variable_pct: 0.0
+'64101000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: not in any Kardin 275 Grove 2024 CAM schedule (MRI 'Non-Esc' = non-escalatable)
+  exclusion: null
+  name: Other Expenses-Non Esc
+  pool: excluded
+  variable_pct: 0.0
+'66100000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: not in any Kardin 275 Grove 2024 CAM schedule
+  exclusion: leasing_commissions
+  name: Leasing Expenses
+  pool: excluded
+  variable_pct: 0.0
+'66200000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: not in any Kardin 275 Grove 2024 CAM schedule
+  exclusion: charges_to_specific_tenants
+  name: Tenant Related Expenses
+  pool: excluded
+  variable_pct: 0.0
+'66300000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: not in any Kardin 275 Grove 2024 CAM schedule (MRI 'Non-Esc' = non-escalatable)
+  exclusion: null
+  name: Other Non Operating
+  pool: excluded
+  variable_pct: 0.0
+'68100000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: not in any Kardin 275 Grove 2024 CAM schedule
+  exclusion: debt_service
+  name: Mortgage Interest
+  pool: excluded
+  variable_pct: 0.0
+'68160000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: not in any Kardin 275 Grove 2024 CAM schedule
+  exclusion: sale_or_financing_costs
+  name: Interest-Financing Costs (Amortz Exp)
+  pool: excluded
+  variable_pct: 0.0
+'68900000':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: not in any Kardin 275 Grove 2024 CAM schedule
+  exclusion: sale_or_financing_costs
+  name: Acquisition Costs
+  pool: excluded
+  variable_pct: 0.0

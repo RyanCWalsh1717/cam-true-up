@@ -1,0 +1,452 @@
+# TCAM's own account answers (over data/coa/grp_yardi.yaml). Confirmed by Ryan Walsh 2026-12-01 (Kardin-backed).
+# variable_pct = the part of the cost grossed up, derived from Kardin's TCAM 2025 gross-up amounts
+# (gross-up / recoverable, relative to a fully variable account in the same schedule).
+'610110':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: grossed up on 50% of the cost (derived from its gross-up amounts)'
+  name: Cleaning-Contract Svc
+  variable_pct: 0.5
+'610120':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Cleaning-Contract Svc Windows
+  variable_pct: 0.0
+'610130':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: grossed up on 50% of the cost (derived from its gross-up amounts)'
+  name: Cleaning-Night Cleaning
+  variable_pct: 0.5
+'610140':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: grossed up on 100% of the cost (derived from its gross-up amounts)'
+  name: Cleaning-Mat/Supplies
+  variable_pct: 1.0
+'610150':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Cleaning-Miscellaneous/Repairs
+  variable_pct: 0.0
+'610160':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: grossed up on 100% of the cost (derived from its gross-up amounts)'
+  name: Cleaning-Trash Removal
+  variable_pct: 1.0
+'610170':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: grossed up on 100% of the cost (derived from its gross-up amounts)'
+  name: Cleaning-Amenities
+  variable_pct: 1.0
+'610180':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Cleaning-Garage
+  variable_pct: 0.0
+'613110':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: grossed up on 60% of the cost (derived from its gross-up amounts)'
+  name: Utilities-Electricity
+  variable_pct: 0.6
+'613310':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: grossed up on 90% of the cost (derived from its gross-up amounts)'
+  name: Utilities-Water/Sewer
+  variable_pct: 0.9
+'613410':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Utilities-Other
+  variable_pct: 0.0
+'613610':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: grossed up on 60% of the cost (derived from its gross-up amounts)'
+  name: Utilities-Amenities
+  variable_pct: 0.6
+'615110':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: RM-Pay/Wages
+  variable_pct: 0.0
+'615140':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: RM-Uniforms
+  variable_pct: 0.0
+'615170':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: RM-Materials/Supplies
+  variable_pct: 0.0
+'615200':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: RM-Roof
+  variable_pct: 0.0
+'615230':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: RM-Signage
+  variable_pct: 0.0
+'615260':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: RM-Pest Control
+  variable_pct: 0.0
+'615290':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: RM-Glass/Windows
+  variable_pct: 0.0
+'615320':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: RM-Doors/Locks
+  variable_pct: 0.0
+'615350':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: RM-Painting
+  variable_pct: 0.0
+'615380':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: RM-Paver/Stone
+  variable_pct: 0.0
+'615440':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: RM-Audio/Visual/Sound
+  variable_pct: 0.0
+'615470':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: RM-Kitchen/Appliance
+  variable_pct: 0.0
+'615500':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: RM-Fitness Center Equipment
+  variable_pct: 0.0
+'615560':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: RM-Other Repairs and Maintenance
+  variable_pct: 0.0
+'615561':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: RM-Amenities
+  variable_pct: 0.0
+'615570':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: RM-Garage
+  variable_pct: 0.0
+'617110':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: HVAC Maint-Contract Svc
+  variable_pct: 0.0
+'617120':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: HVAC Maint-Repairs
+  variable_pct: 0.0
+'617130':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: HVAC Maint-Mat/Supplies
+  variable_pct: 0.0
+'617150':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: HVAC Maintenance-Amenities
+  variable_pct: 0.0
+'619120':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Plumbing Contract Svc
+  variable_pct: 0.0
+'619130':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Plumbing Repairs
+  variable_pct: 0.0
+'619140':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Plumbing Materials/Supplies
+  variable_pct: 0.0
+'619150':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Plumbing-Amenities
+  variable_pct: 0.0
+'621110':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Elect Maint-Contract Svc
+  variable_pct: 0.0
+'621120':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Elect Maint-Repairs
+  variable_pct: 0.0
+'621130':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Elect Maint-Materials/Supplies
+  variable_pct: 0.0
+'621140':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Elect Maint-Amenities
+  variable_pct: 0.0
+'627110':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Security/Safety-Pay/Wages
+  variable_pct: 0.0
+'627150':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Security-Access Control
+  variable_pct: 0.0
+'627190':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Security/Safety-Equipment
+  variable_pct: 0.0
+'627210':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Fire/Life-Contract Svc Sprinkler
+  variable_pct: 0.0
+'627230':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Fire/Life-Contract Svc Fire System
+  variable_pct: 0.0
+'627240':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Security/Fire/Life-Amenities
+  variable_pct: 0.0
+'627250':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Security/Fire/Life-Garage
+  variable_pct: 0.0
+'631110':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Elevator-Contract Svc
+  variable_pct: 0.0
+'631120':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Elevator-Repairs
+  variable_pct: 0.0
+'631140':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Elevator-Garage
+  variable_pct: 0.0
+'633110':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Landscaping Exterior-Contract Svc
+  variable_pct: 0.0
+'633120':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Landscaping Interior-Contract Svc
+  variable_pct: 0.0
+'635110':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Snow & Ice Removal
+  variable_pct: 0.0
+'635210':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Parking Lot-Repairs
+  variable_pct: 0.0
+'635410':
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Exterior Equipment-Repai
+  open_question: capital amortization line - inside or outside BJ's cap depends on BJ's lease (read pending)
+  variable_pct: 0.0
+'635510':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Snow Ice Removal-Garage
+  variable_pct: 0.0
+'637110':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Admin-Pay/Wages
+  variable_pct: 0.0
+'637130':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: grossed up on 100% of the cost (derived from its gross-up amounts)'
+  name: Admin-Management Fees
+  variable_pct: 1.0
+'637150':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Admin-Tenant Relations
+  variable_pct: 0.0
+'637170':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Admin-Food Service Amenities
+  variable_pct: 0.0
+'637190':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Admin-Fitness Amenities
+  variable_pct: 0.0
+'637230':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Admin-Materials/Supplies
+  variable_pct: 0.0
+'637250':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Admin-Postage
+  variable_pct: 0.0
+'637270':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Admin-Bank Charges
+  variable_pct: 0.0
+'637290':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Admin-Telephone
+  variable_pct: 0.0
+'637310':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Admin-Training
+  variable_pct: 0.0
+'637330':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Admin-Dues/Subscriptions
+  variable_pct: 0.0
+'637350':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Admin-Travel
+  variable_pct: 0.0
+'637370':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Admin-Computer/Software
+  variable_pct: 0.0
+'637410':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Admin-Furniture
+  variable_pct: 0.0
+'637411':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Admin-Furniture Amenities
+  variable_pct: 0.0
+'637430':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Admin-Miscellaneous
+  variable_pct: 0.0
+'637440':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Admin-Miscellaneous-Amenities
+  variable_pct: 0.0
+'639110':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Insurance-Property
+  variable_pct: 0.0
+'639120':
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: not grossed up in any schedule'
+  name: Insurance-General Liability
+  variable_pct: 0.0

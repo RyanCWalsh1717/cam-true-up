@@ -277,23 +277,28 @@ def _opex_pool(t: LeaseTerms, pool: Pool, amap: dict[str, AccountMapping], start
                 res.skipped.append(f"Gross-up to {target:g}% stated ({t.gross_up.section}) but the building's "
                                    f"occupancy for the period was not entered - not applied.")
         elif occupancy < target:
-            add, accts = 0.0, []
+            add, accts, part = 0.0, [], {}
             for a in list(amounts):
-                if amap[a].variable:
-                    extra = amounts[a] * (target / occupancy - 1.0)
+                share = amap[a].variable_share
+                if share > 0:
+                    extra = amounts[a] * share * (target / occupancy - 1.0)
                     amounts[a] += extra
                     add += extra
                     accts.append(a)
+                    part[a] = share
             if res is not None:
                 note = "" if gu.get("variable_costs_only") else " (the lease does not limit it to variable costs; " \
                                                                "variable accounts used - a person confirms)"
+                partial = [f"{a} {p:.0%}" for a, p in part.items() if p < 1.0]
+                part_note = f"; only the variable part of {', '.join(partial)}" if partial else ""
                 res.steps.append(Step(f"Gross-up to {target:g}% occupancy", add,
                                       f"worked out: variable costs x {target:g}% / {occupancy:.2f}% occupancy "
-                                      f"({occ_how}){note} ({t.gross_up.section})", accts))
+                                      f"({occ_how}){part_note}{note} ({t.gross_up.section})", accts))
                 for lr in res.lines:
                     if lr.account in accts:
                         lr.in_pool = amounts[lr.account]
-                        lr.note += f"; grossed up to {target:g}%"
+                        lr.note += (f"; grossed up to {target:g}%" +
+                                    (f" on its {part[lr.account]:.0%} variable part" if part[lr.account] < 1.0 else ""))
         elif res is not None:
             res.skipped.append(f"Gross-up: occupancy {occupancy:.2f}% is at or above {target:g}% - nothing to add.")
     return sum(amounts.values()), amounts

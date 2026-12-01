@@ -1,0 +1,7 @@
+# Which chart of accounts each property's GL uses (lease-record property_id -> data/coa/<chart>.yaml).
+# Properties on the same chart share one set of account answers; a property's own
+# data/<property>/account_map.yaml can still override single accounts.
+revlabs: grp_yardi
+revlabspm: grp_yardi
+tcam: grp_yardi
+275grove: mri_275grove

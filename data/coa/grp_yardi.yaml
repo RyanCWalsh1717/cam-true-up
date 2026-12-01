@@ -1,0 +1,741 @@
+# Chart-of-accounts answers shared by every property on this chart (pipeline/recon/account_map.py).
+# Rows with confirmed_by were confirmed by Ryan Walsh on 2026-12-01 (Kardin-backed). Rows without it are still
+# PROPOSALS: they replace the name-based guess but are not confirmed.
+# A person confirms a row by adding confirmed_by / confirmed_on.
+# Chart: GRP Yardi (TCAM, Rev Labs, ...). Evidence: GRP chart sections (budget master revlabs_2025_actual) and
+# Kardin's TCAM 2025 expense schedules (TCAM 2025 Exp Schedule v3.xlsx, 9 schedules). How much of a cost is
+# variable (gross-up) is each property's own practice, so it lives in data/<property>/account_map.yaml.
+'610110':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Cleaning-Contract Svc
+  pool: opex
+'610120':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Cleaning-Contract Svc Windows
+  pool: opex
+'610130':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Cleaning-Night Cleaning
+  pool: opex
+'610140':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Cleaning-Mat/Supplies
+  pool: opex
+'610150':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Cleaning-Miscellaneous/Repairs
+  pool: opex
+'610160':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Cleaning-Trash Removal
+  pool: opex
+'610170':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Cleaning-Amenities
+  pool: opex
+'610180':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 1 schedule(s); inside the controllable cap (BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Cleaning-Garage
+  pool: opex
+'613110':
+  cap_category: utilities
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); outside every controllable cap'
+  exclusion: null
+  name: Utilities-Electricity
+  pool: opex
+'613115':
+  cap_category: utilities
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'Kardin TCAM 2025: Exclude=Yes in every schedule (billed to tenants by meter)'
+  exclusion: charges_to_specific_tenants
+  name: Tenant Electric Reimbursement
+  pool: separately_billed
+'613210':
+  cap_category: utilities
+  evidence: 'GRP chart: Recoverable section'
+  exclusion: null
+  name: Utilities-Gas
+  pool: opex
+'613310':
+  cap_category: utilities
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); outside every controllable cap'
+  exclusion: null
+  name: Utilities-Water/Sewer
+  pool: opex
+'613410':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 7 schedule(s); inside the controllable cap (BJ''s Cap - Building 1); named a utility but Kardin keeps it inside BJ''s cap - kept controllable'
+  exclusion: null
+  name: Utilities-Other
+  pool: opex
+'613610':
+  cap_category: utilities
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); outside every controllable cap'
+  exclusion: null
+  name: Utilities-Amenities
+  pool: opex
+'615110':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: RM-Pay/Wages
+  pool: opex
+'615140':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: RM-Uniforms
+  pool: opex
+'615170':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: RM-Materials/Supplies
+  pool: opex
+'615200':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: RM-Roof
+  pool: opex
+'615230':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: RM-Signage
+  pool: opex
+'615260':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: RM-Pest Control
+  pool: opex
+'615290':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: RM-Glass/Windows
+  pool: opex
+'615320':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: RM-Doors/Locks
+  pool: opex
+'615350':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: RM-Painting
+  pool: opex
+'615380':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: RM-Paver/Stone
+  pool: opex
+'615410':
+  cap_category: null
+  evidence: 'GRP chart: Recoverable section'
+  exclusion: null
+  name: RM-Floor/Ceiling
+  pool: opex
+'615440':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: RM-Audio/Visual/Sound
+  pool: opex
+'615470':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: RM-Kitchen/Appliance
+  pool: opex
+'615500':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: RM-Fitness Center Equipment
+  pool: opex
+'615560':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: RM-Other Repairs and Maintenance
+  pool: opex
+'615561':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: RM-Amenities
+  pool: opex
+'615570':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: RM-Garage
+  pool: opex
+'617110':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: HVAC Maint-Contract Svc
+  pool: opex
+'617120':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: HVAC Maint-Repairs
+  pool: opex
+'617130':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: HVAC Maint-Mat/Supplies
+  pool: opex
+'617140':
+  cap_category: null
+  evidence: 'GRP chart: Recoverable section'
+  exclusion: null
+  name: HVAC Maint-Water Treatment
+  pool: opex
+'617150':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: HVAC Maintenance-Amenities
+  pool: opex
+'619120':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Plumbing Contract Svc
+  pool: opex
+'619130':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Plumbing Repairs
+  pool: opex
+'619140':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Plumbing Materials/Supplies
+  pool: opex
+'619150':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Plumbing-Amenities
+  pool: opex
+'621110':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Elect Maint-Contract Svc
+  pool: opex
+'621120':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Elect Maint-Repairs
+  pool: opex
+'621130':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Elect Maint-Materials/Supplies
+  pool: opex
+'621140':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Elect Maint-Amenities
+  pool: opex
+'627110':
+  cap_category: security
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); outside every controllable cap'
+  exclusion: null
+  name: Security/Safety-Pay/Wages
+  pool: opex
+'627130':
+  cap_category: security
+  evidence: 'GRP chart: Recoverable section'
+  exclusion: null
+  name: Security-Contract Svc
+  pool: opex
+'627150':
+  cap_category: security
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); outside every controllable cap'
+  exclusion: null
+  name: Security-Access Control
+  pool: opex
+'627170':
+  cap_category: security
+  evidence: 'GRP chart: Recoverable section'
+  exclusion: null
+  name: Security-Repairs
+  pool: opex
+'627190':
+  cap_category: security
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); outside every controllable cap'
+  exclusion: null
+  name: Security/Safety-Equipment
+  pool: opex
+'627210':
+  cap_category: security
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); outside every controllable cap'
+  exclusion: null
+  name: Fire/Life-Contract Svc Sprinkler
+  pool: opex
+'627230':
+  cap_category: security
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); outside every controllable cap'
+  exclusion: null
+  name: Fire/Life-Contract Svc Fire System
+  pool: opex
+'627240':
+  cap_category: security
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); outside every controllable cap'
+  exclusion: null
+  name: Security/Fire/Life-Amenities
+  pool: opex
+'627250':
+  cap_category: security
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 1 schedule(s); outside every controllable cap'
+  exclusion: null
+  name: Security/Fire/Life-Garage
+  pool: opex
+'631110':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Elevator-Contract Svc
+  pool: opex
+'631120':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Elevator-Repairs
+  pool: opex
+'631140':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 2 schedule(s); inside the controllable cap (BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Elevator-Garage
+  pool: opex
+'633110':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Landscaping Exterior-Contract Svc
+  pool: opex
+'633120':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Landscaping Interior-Contract Svc
+  pool: opex
+'635110':
+  cap_category: snow_and_ice
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); outside every controllable cap'
+  exclusion: null
+  name: Snow & Ice Removal
+  pool: opex
+'635210':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Parking Lot-Repairs
+  pool: opex
+'635310':
+  cap_category: null
+  evidence: 'GRP chart: Recoverable section'
+  exclusion: null
+  name: Garage Repairs
+  pool: opex
+'635410':
+  cap_category: null
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 8 schedule(s); outside every controllable cap; Kardin shows ''Amort. Capex'' here: a capital amortization line, not a repair - a person
+    confirms'
+  exclusion: null
+  name: Exterior Equipment-Repai
+  open_question: capital amortization line - inside or outside BJ's cap depends on BJ's lease (read pending)
+  pool: opex
+'635510':
+  cap_category: snow_and_ice
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 2 schedule(s); outside every controllable cap'
+  exclusion: null
+  name: Snow Ice Removal-Garage
+  pool: opex
+'637110':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Admin-Pay/Wages
+  pool: opex
+'637130':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Admin-Management Fees
+  pool: opex
+'637150':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Admin-Tenant Relations
+  pool: opex
+'637170':
+  cap_category: amenity_subsidies
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); outside every controllable cap'
+  exclusion: null
+  name: Admin-Food Service Amenities
+  pool: opex
+'637190':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Admin-Fitness Amenities
+  pool: opex
+'637230':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Admin-Materials/Supplies
+  pool: opex
+'637250':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Admin-Postage
+  pool: opex
+'637270':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 7 schedule(s); inside the controllable cap (BJ''s Cap - Building 1)'
+  exclusion: null
+  name: Admin-Bank Charges
+  pool: opex
+'637290':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Admin-Telephone
+  pool: opex
+'637310':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Admin-Training
+  pool: opex
+'637330':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Admin-Dues/Subscriptions
+  pool: opex
+'637350':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Admin-Travel
+  pool: opex
+'637370':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Admin-Computer/Software
+  pool: opex
+'637410':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Admin-Furniture
+  pool: opex
+'637411':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Admin-Furniture Amenities
+  pool: opex
+'637430':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Admin-Miscellaneous
+  pool: opex
+'637440':
+  cap_category: null
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); inside the controllable cap (BJ''s Cap - Building 1; BJ''s Cap - Building 2)'
+  exclusion: null
+  name: Admin-Miscellaneous-Amenities
+  pool: opex
+'639110':
+  cap_category: insurance
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); outside every controllable cap'
+  exclusion: null
+  name: Insurance-Property
+  pool: opex
+'639120':
+  cap_category: insurance
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: Recoverable section; Kardin TCAM 2025: in 9 schedule(s); outside every controllable cap'
+  exclusion: null
+  name: Insurance-General Liability
+  pool: opex
+'641110':
+  cap_category: taxes
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: real estate tax group; Kardin TCAM 2025 excludes it from the CAM schedules (own tax true-up)'
+  exclusion: null
+  name: Real Estate Taxes
+  pool: taxes
+'641130':
+  cap_category: taxes
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: real estate tax group; Kardin TCAM 2025 excludes it from the CAM schedules (own tax true-up)'
+  exclusion: null
+  name: Personal Property Taxes
+  pool: taxes
+'641140':
+  cap_category: taxes
+  confirmed_by: Ryan Walsh
+  confirmed_on: '2026-12-01'
+  evidence: 'GRP chart: real estate tax group; Kardin TCAM 2025 excludes it from the CAM schedules (own tax true-up)'
+  exclusion: null
+  name: Real Estate Tax Consultant
+  pool: taxes
+'680110':
+  cap_category: null
+  evidence: 'GRP chart: Non-Recoverable section (680000-689999)'
+  exclusion: legal_fees_tenant_disputes
+  name: NR-Prof Fees-Legal
+  pool: excluded
+'680210':
+  cap_category: null
+  evidence: 'GRP chart: Non-Recoverable section (680000-689999)'
+  exclusion: null
+  name: NR-Prof Fees-Tax
+  pool: excluded
+'680310':
+  cap_category: null
+  evidence: 'GRP chart: Non-Recoverable section (680000-689999)'
+  exclusion: null
+  name: NR-Prof Fees-Other
+  pool: excluded
+'680510':
+  cap_category: null
+  evidence: 'GRP chart: Non-Recoverable section (680000-689999)'
+  exclusion: marketing_costs
+  name: NR-Marketing & PR
+  pool: excluded
+'680711':
+  cap_category: null
+  evidence: 'GRP chart: Non-Recoverable section (680000-689999)'
+  exclusion: null
+  name: NR-Repairs and Maintenance
+  pool: excluded
+'682110':
+  cap_category: null
+  evidence: 'GRP chart: Non-Recoverable section (680000-689999)'
+  exclusion: null
+  name: NR-Other Expenses
+  pool: excluded
+'703020':
+  cap_category: null
+  evidence: 'GRP chart: corporate (7xxxxx), not a property expense'
+  exclusion: null
+  name: Accounting
+  pool: excluded
+'714105':
+  cap_category: null
+  evidence: 'GRP chart: corporate (7xxxxx), not a property expense'
+  exclusion: null
+  name: Postage
+  pool: excluded
+'725110':
+  cap_category: null
+  evidence: 'GRP chart: corporate (7xxxxx), not a property expense'
+  exclusion: political_or_charitable
+  name: Charitable Contributions
+  pool: excluded
+'801110':
+  cap_category: null
+  evidence: 'GRP chart: debt service'
+  exclusion: debt_service
+  name: Interest Expense
+  pool: excluded
+'801510':
+  cap_category: null
+  evidence: 'GRP chart: debt service'
+  exclusion: debt_service
+  name: Loan Fees
+  pool: excluded

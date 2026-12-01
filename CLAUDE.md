@@ -243,6 +243,18 @@ statement deadlines / audit windows from `grp_records.calendar`. Output is a DRA
   not state are worked out from Yardi areas (Yardi governs areas) and the lease's stipulated building area is shown
   beside them.
 - CLI: `python scripts/run_tenant_recon.py --property revlabs --year 2025 --tenancy-schedule <xlsx> --out <xlsx>`.
+  A property with no budget-master actuals takes its pool from the GL export: `--gl <xlsx> [--gl-sheet Report1]
+  [--entities tcam-1]` (Yardi GL Detail or MRI General Ledger, detected by sheet name).
+- **Account map answers (12-01):** `data/coa/<chart>.yaml` per chart of accounts (`grp_yardi` = TCAM, Rev Labs;
+  `mri_275grove` = 275 Grove's 8-digit MRI chart), chosen by `data/coa/properties.yaml`, then
+  `data/<property>/account_map.yaml` (property wins). Each row carries `evidence`; it counts as confirmed only with
+  `confirmed_by`. Evidence = GRP chart sections + Kardin's own expense schedules (TCAM 2025, 275 Grove 2024; Kardin
+  names MRI accounts MR + first 4 digits). Kardin-backed rows confirmed by Ryan 2026-12-01.
+- **Gross-up is on the variable part only** (`variable_pct`): Kardin grosses up e.g. 60% of electricity ("40% Fixed"),
+  90% of water. That share is each property's practice (TCAM cleaning 50%, 275 Grove 87%), so it lives in the
+  property file, never the shared chart file.
+- GL pools are bucketed by Yardi accounting period, not transaction date (an invoice dated 12/20/2024 posted to
+  Jan-2025 is a 2025 cost).
 - Tests: `python -m pytest tests/test_tenant_recon.py -q` (made-up records for every rule + a Rev Labs run when the
   sibling record copies exist).
 

@@ -70,10 +70,11 @@ def render():
     if est_file is not None:
         inp.estimates = statements.load_estimates(est_file.getvalue(), est_file.name)
         inp.estimates_how = f"estimates billed ({est_file.name})"
-    confirmed = {}
+    confirmed = account_map.load_for(prop)   # the chart's shared answers, then this property's own
     if map_file is not None:
         import yaml  # noqa: PLC0415
-        confirmed = {str(k): v or {} for k, v in (yaml.safe_load(map_file.getvalue()) or {}).items()}
+        for k, v in (yaml.safe_load(map_file.getvalue()) or {}).items():
+            confirmed[str(k)] = {**confirmed.get(str(k), {}), **(v or {})}
     amap = account_map.build(pool.lines, confirmed)
     q = {"Full year": 12, "Q1": 3, "Q2": 6, "Q3": 9}[through]
     import calendar as _cal  # noqa: PLC0415
