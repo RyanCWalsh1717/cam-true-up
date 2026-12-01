@@ -59,8 +59,37 @@ def calendar_available() -> bool:
     return _calendar() is not None
 
 
-def dates_for(bodies: list[dict], today: date, statement_sent: dict[str, date] | None = None) -> list[DateRow]:
-    """Recovery-related dates for the leases. statement_sent: lease_id -> date the year-end statement went out."""
+def _term_of(what: str) -> str | None:
+    """The lease term a calendar item is dated from, by its wording (for the fact gate)."""
+    w = what.lower()
+    if "audit" in w:
+        return "audit_completion_window" if ("complet" in w or "finish" in w) else "audit_request_window"
+    if "statement" in w or "reconcil" in w:
+        return "ye_statement_deadline"
+    if "tax" in w:
+        return "tax_payment_timing"
+    return None
+
+
+def dates_for(bodies: list[dict], today: date, statement_sent: dict[str, date] | None = None,
+              gate=None) -> list[DateRow]:
+    """Recovery-related dates for the leases. statement_sent: lease_id -> date the year-end statement went out.
+    With `gate` (fact_gate.AppGate) a date worked out from a lease term that is not confirmed is not shown (grace:
+    shown and labelled)."""
+    from .terms import read_terms  # noqa: PLC0415
+    terms = {b.get("lease_id"): read_terms(b, gate) for b in bodies}
+
+    def gated(row: DateRow) -> DateRow:
+        t = terms.get(row.lease_id)
+        key = _term_of(row.what)
+        lab = (t.blocked.get(key) or next((v for k, v in t.blocked.items() if k in ("commencement", "expiration")),
+                                          None)) if t is not None and key else None
+        if lab:
+            if t.enforced:
+                return DateRow(None, row.tenant, row.what, f"not worked out: {lab}", None, row.lease_id)
+            row.how_known = f"{row.how_known}; {lab}"
+        return row
+
     cal = _calendar()
     rows: list[DateRow] = []
     if cal is not None:
@@ -69,14 +98,13 @@ def dates_for(bodies: list[dict], today: date, statement_sent: dict[str, date] |
         names = {b.get("lease_id"): b for b in bodies}
         for i in c.items:
             if _relevant(i.what):
-                rows.append(DateRow(i.date, i.counterparty or "", i.what, i.how_known, None, i.record_id))
+                rows.append(gated(DateRow(i.date, i.counterparty or "", i.what, i.how_known, None, i.record_id)))
         for i in c.waiting:
             if _relevant(i.what) and i.record_id in names:
-                rows.append(DateRow(None, i.counterparty or "", i.what, "waiting", i.waiting_on, i.record_id))
+                rows.append(gated(DateRow(None, i.counterparty or "", i.what, "waiting", i.waiting_on, i.record_id)))
     # the audit request deadline counted from a statement date a person entered
-    from .terms import read_terms  # noqa: PLC0415
     for b in bodies:
-        t = read_terms(b)
+        t = terms[b.get("lease_id")]
         sent = (statement_sent or {}).get(t.lease_id)
         rt = t.audit_request_window.value
         if sent and isinstance(rt, dict) and rt.get("duration_value") is not None and cal is not None:
@@ -95,6 +123,8 @@ def terms_table(terms: list[LeaseTerms]) -> list[dict]:
     for t in terms:
         cap = t.cap.value if isinstance(t.cap.value, dict) else {}
         bys = ", ".join(f"{b.get('category')}: {b.get('base_year')}" for b in t.base_years if b.get("base_year"))
+        if t.enforced:      # the fact gate: say which are not confirmed, never "not stated"
+            bys = "; ".join(x for x in [bys] + [v for k, v in t.blocked.items() if k.startswith("base_year:")] if x)
         out.append({
             "Tenant": t.tenant,
             "Structure": t.opex_structure.show(lambda v: str(v).replace("_", " ")),
@@ -110,7 +140,7 @@ def terms_table(terms: list[LeaseTerms]) -> list[dict]:
             "Base years": bys or "not stated",
             "Cap": (f"{cap.get('cap_pct'):g}% {str(cap.get('compounding') or '').replace('_', ' ')}, base "
                     f"{cap.get('base_year') or 'not stated'} ({t.cap.section})") if cap.get("cap_pct") is not None
-                   else "not stated",
+                   else t.cap.how if t.cap.how.startswith("Not confirmed") else "not stated",
             "Gross-up": t.gross_up.show(lambda v: (f"to {v.get('occupancy_pct'):g}%" if v.get("occupancy_pct")
                                                    else "to full occupancy" if v.get("full_occupancy") else "stated")
                                         if isinstance(v, dict) else str(v)),

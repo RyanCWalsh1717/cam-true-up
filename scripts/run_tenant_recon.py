@@ -15,15 +15,17 @@ from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pipeline"))
 
-from recon import account_map, dates, pool as poolmod, records, statements  # noqa: E402
+from recon import account_map, dates, fact_gate, pool as poolmod, records, statements  # noqa: E402
 from recon.reconcile import Inputs, property_check, reconcile_tenant  # noqa: E402
 from recon.terms import read_terms  # noqa: E402
 
 
 def run(property_id: str, year: int, tenancy_schedule: str | None = None, estimates: str | None = None,
-        occupancy: dict[int, float] | None = None, amap_path: str | None = None, today: date | None = None):
+        occupancy: dict[int, float] | None = None, amap_path: str | None = None, today: date | None = None,
+        gate=None):
+    """gate: fact_gate.AppGate (only confirmed lease terms used); None = the lease terms as recorded."""
     bodies = records.lease_bodies(property_id)
-    terms = [read_terms(b) for b in bodies]
+    terms = [read_terms(b, gate) for b in bodies]
     pools = records.actual_pools(property_id)
     if year not in pools:
         raise SystemExit(f"No {year} actuals record for {property_id} (have: {sorted(pools)})")
@@ -44,7 +46,7 @@ def run(property_id: str, year: int, tenancy_schedule: str | None = None, estima
     amap = account_map.build(pool.lines, account_map.load_confirmed(amap_path) if amap_path else {})
     results = [reconcile_tenant(t, pool, amap, inp) for t in terms]
     chk = property_check(results, pool)
-    rows = dates.dates_for(bodies, today or date.today())
+    rows = dates.dates_for(bodies, today or date.today(), gate=gate)
     return results, amap, pool, chk, rows, dates.terms_table(terms), area_notes
 
 
@@ -59,8 +61,10 @@ def main():
     ap.add_argument("--out")
     a = ap.parse_args()
     occ = {int(k): float(v) for k, v in (x.split("=") for x in a.occupancy)}
+    gate = fact_gate.load()
+    print(gate.status_line())
     results, amap, pool, chk, rows, trows, notes = run(a.property, a.year, a.tenancy_schedule, a.estimates, occ,
-                                                       a.account_map)
+                                                       a.account_map, gate=gate)
     print(f"Pool: {pool.source}")
     for r in results:
         o, x = r.opex, r.taxes

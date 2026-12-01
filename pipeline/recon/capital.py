@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from .reconcile import Inputs, share_for
-from .terms import LeaseTerms
+from .terms import CAPITAL_NEEDS, LeaseTerms, held
 
 KINDS = {
     "cost_saving_amortized": "Cost-saving (reduces operating expenses)",
@@ -90,6 +90,13 @@ def check(item: CapitalItem, t: LeaseTerms, inp: Inputs, year: int) -> CapitalAn
         a.why.append("The lease record holds no operating-expense terms - read the lease's operating-expense "
                      "article into the record first.")
         return a
+    waits = held(t, CAPITAL_NEEDS)
+    if waits:       # the fact gate: the lease's capital terms are not confirmed
+        if t.enforced:
+            a.why.append(f"Not answered: {waits[0]}"
+                         + (f" (and {len(waits) - 1} more term(s) not confirmed)" if len(waits) > 1 else "") + ".")
+            return a
+        a.why += [f"Answered during the grace period, but: {w}" for w in waits]
     allowed = t.capex_allowed
     general_excluded = "capital_improvements_general" in t.excluded
     a.lease_words = "; ".join(x for x in (

@@ -75,7 +75,7 @@ class Term:
 
     def show(self, fmt=str) -> str:
         if self.value is None:
-            return "not stated"
+            return self.how if self.how.startswith("Not confirmed") else "not stated"
         s = fmt(self.value)
         if self.section:
             s += f" ({self.section})"
@@ -151,6 +151,7 @@ class Share:
     label: str                    # the lease's defined term or "Tenant's share"
     purposes: list[str] = field(default_factory=list)
     flags: list[str] = field(default_factory=list)
+    blocked: str | None = None    # the fact gate's "Not confirmed — ..." label when the share is not confirmed
 
 
 @dataclass
@@ -194,6 +195,14 @@ class LeaseTerms:
     tax_payment_timing: Term
     shares: list[dict]
     raw: dict = field(repr=False, default_factory=dict)
+    # the fact gate (apply_gate): term name -> "Not confirmed — ..." for each term that is not confirmed, and the mode
+    blocked: dict[str, str] = field(default_factory=dict)
+    gate_mode: str = "off"
+
+    @property
+    def enforced(self) -> bool:
+        """Terms that are not confirmed are held back (their values are None here)."""
+        return self.gate_mode == "enforce"
 
     # ── shares ──
     def share_for(self, purpose: str, start: date, end: date) -> Share | None:
@@ -218,6 +227,7 @@ class LeaseTerms:
         # a share naming the purpose beats a general one; among equals the later entry (amendments come after)
         cands.sort(key=lambda s: (purpose in (s.get("purposes") or []), _d(s.get("effective_start")) or date.min))
         pick = cands[-1]
+        pending = pick.get("_blocked")  # the fact gate: the share the lease states is not confirmed
         flags = []
         undated = [s for s in cands if s is not pick and not s.get("effective_start") and not s.get("effective_end")]
         if undated or (len(cands) > 1 and pick.get("period_description")):
@@ -229,12 +239,12 @@ class LeaseTerms:
         label = pick.get("defined_term") or "Tenant's share"
         if pick.get("pct") is not None:
             return Share(float(pick["pct"]), pick.get("section"), "stated", label, list(pick.get("purposes") or []),
-                         flags)
+                         flags, pending)
         n, d = pick.get("numerator_rsf"), pick.get("denominator_rsf")
         if n and d:
             return Share(100.0 * float(n) / float(d), pick.get("section"),
                          f"worked out: stated {float(n):,.0f} RSF / {float(d):,.0f} RSF", label,
-                         list(pick.get("purposes") or []), flags)
+                         list(pick.get("purposes") or []), flags, pending)
         return None
 
     def base_year_for(self, category: str) -> Term:
@@ -244,7 +254,13 @@ class LeaseTerms:
         return Term()
 
 
-def read_terms(body: dict) -> LeaseTerms:
+def read_terms(body: dict, gate=None) -> LeaseTerms:
+    """The lease's recovery terms. With `gate` (fact_gate.AppGate) only confirmed terms are used (apply_gate)."""
+    t = _read_terms(body)
+    return apply_gate(t, gate) if gate is not None else t
+
+
+def _read_terms(body: dict) -> LeaseTerms:
     pp = body.get("parties_premises") or {}
     cd = body.get("critical_dates") or {}
     opex = body.get("opex") or {}
@@ -304,6 +320,168 @@ def read_terms(body: dict) -> LeaseTerms:
         shares=[s for s in (body.get("proportionate_shares") or []) if isinstance(s, dict)],
         raw=body,
     )
+
+
+# ── the fact gate (recon/fact_gate.py): only confirmed terms are used ─────────────────────────────────────────────
+
+# term -> (where the record keeps it, first present wins; what it is, in words)
+GATED_TERMS = {
+    "commencement": (("critical_dates.commencement_date",), "the commencement date"),
+    "rent_commencement": (("critical_dates.rent_commencement_date",), "the rent commencement date"),
+    "expiration": (("critical_dates.expiration_date_canonical", "critical_dates.expiration_date"),
+                   "the expiration date"),
+    "opex_structure": (("opex.opex_structure",), "the operating-expense structure"),
+    "management_fee": (("opex.management_fee",), "the management fee"),
+    "gross_up": (("opex.gross_up",), "the gross-up"),
+    "cap": (("opex.controllable_expense_cap",), "the controllable-expense cap"),
+    "ye_statement_deadline": (("opex.ye_statement_deadline", "critical_dates.opex_ye_statement_deadline"),
+                              "the year-end statement deadline"),
+    "audit_right": (("opex.audit_right_granted",), "the audit right"),
+    "audit_request_window": (("opex.audit_request_window", "critical_dates.tenant_audit_request_deadline"),
+                             "the audit request window"),
+    "audit_completion_window": (("opex.audit_completion_window", "critical_dates.tenant_audit_completion_deadline"),
+                                "the audit completion window"),
+    "audit_threshold_pct": (("opex.audit_overbilling_threshold_pct",), "the audit overbilling threshold"),
+    "audit_lookback": (("opex.audit_lookback",), "the audit lookback"),
+    "billing_objection_window": (("opex.billing_objection_window",), "the billing objection window"),
+    "ll_billing_lookback": (("opex.ll_billing_lookback_limit",), "the landlord's billing time limit"),
+    "capex_allowed": (("opex.permitted_capex_in_opex_allowed",), "whether capital costs are allowed"),
+    "capex_amortization": (("opex.permitted_capex_amortization",), "the capital amortization rule"),
+    "capex_interest": (("opex.permitted_capex_interest_factor",), "the capital interest factor"),
+    "tax_year": (("taxes.tax_year",), "the tax year"),
+    "tax_payment_timing": (("taxes.tax_payment_timing",), "the tax payment timing"),
+}
+# which held-back terms stop each amount (a blocked one means the amount is not worked out, never "no such term")
+# (the lease's own areas count only when the share is worked out from them: reconcile.share_for)
+OPEX_NEEDS = ("commencement", "rent_commencement", "expiration", "additional_rent_start", "opex_structure",
+              "excluded", "management_fee", "gross_up", "cap", "base_year:opex")
+TAX_NEEDS = ("commencement", "rent_commencement", "expiration", "additional_rent_start", "base_year:taxes")
+AREA_NEEDS = ("premises_rsf", "building_rsf_stated")
+CAPITAL_NEEDS = ("capex_allowed", "capex_categories", "capex_amortization", "capex_interest", "excluded")
+
+
+def _at(body: dict, path: str) -> tuple[bool, Any]:
+    node: Any = body
+    for part in re.findall(r"[^.\[\]]+|\[\d+\]", path):
+        if part.startswith("["):
+            i = int(part[1:-1])
+            if not isinstance(node, list) or i >= len(node):
+                return False, None
+            node = node[i]
+        else:
+            if not isinstance(node, dict) or part not in node:
+                return False, None
+            node = node[part]
+    return True, node
+
+
+def apply_gate(t: LeaseTerms, gate) -> LeaseTerms:
+    """The terms with the fact gate applied (gate = fact_gate.AppGate). Under enforce a term that is not confirmed has
+    no value here and `t.blocked[name]` says why; under grace it keeps its value and is listed in `t.blocked`; off (or
+    no gate module) changes nothing."""
+    import copy
+    if gate is None or not gate.on:
+        return t
+    t.gate_mode = gate.current_mode()
+    enforce = t.enforced
+    body, lid = t.raw, t.lease_id
+
+    def use(name: str, path: str, value: Any, what: str) -> bool:
+        u = gate.use("lease", lid, path, value, what=what)
+        if u.usable:
+            return True
+        t.blocked[name] = u.label
+        return False
+
+    for name, (paths, what) in GATED_TERMS.items():
+        term: Term = getattr(t, name)
+        if term.value is None:
+            continue
+        path = next((p for p in paths if _at(body, p)[0] and prov(_at(body, p)[1]).value is not None), paths[0])
+        if not use(name, path, term.value, what) and enforce:
+            setattr(t, name, Term(None, term.section, t.blocked[name]))
+    # the exclusion list and capital kinds (each a list the record keeps as one fact)
+    if t.excluded and not use("excluded", "opex.excluded_costs", t.excluded, "the exclusion list") and enforce:
+        t.excluded = []
+    if t.capex_categories and not use("capex_categories", "opex.permitted_capex_categories", t.capex_categories,
+                                      "the permitted capital kinds") and enforce:
+        t.capex_categories = []
+    # the premises area: stated, or a total of the suites (then judged by the suites' own areas)
+    if t.premises_rsf.value is not None:
+        path = "parties_premises.premises_total_rsf"
+        if gate.judged("lease", lid, path):
+            ok = use("premises_rsf", path, t.premises_rsf.value, "the premises area (RSF)")
+        else:
+            ok = True
+            for i, s in enumerate((body.get("parties_premises") or {}).get("premises_suite_set") or []):
+                v = prov(s.get("rsf")).value if isinstance(s, dict) else None
+                if v is not None and not use("premises_rsf", f"parties_premises.premises_suite_set[{i}].rsf", v,
+                                             f"the premises area (suite {s.get('suite_id') or i + 1}'s RSF)"):
+                    ok = False
+                    break
+        if not ok and enforce:
+            t.premises_rsf = Term(None, t.premises_rsf.section, t.blocked["premises_rsf"])
+    pp = body.get("parties_premises") or {}
+    if t.building_rsf_stated.value is not None:
+        i = max(i for i, a in enumerate(pp.get("stipulated_rentable_areas") or [])
+                if _active(a) and a.get("scope") == "building" and a.get("rsf"))
+        if not use("building_rsf_stated", f"parties_premises.stipulated_rentable_areas[{i}].rsf",
+                   t.building_rsf_stated.value, "the building area the lease stipulates") and enforce:
+            t.building_rsf_stated = Term(None, t.building_rsf_stated.section, t.blocked["building_rsf_stated"])
+    opex = body.get("opex") or {}
+    if t.additional_rent_start.value is not None:
+        i = next((i for i, e in enumerate(opex.get("additional_rent_commencement") or [])
+                  if prov(e).value is t.additional_rent_start.value), 0)
+        if not use("additional_rent_start", f"opex.additional_rent_commencement[{i}]", t.additional_rent_start.value,
+                   "when additional rent starts") and enforce:
+            t.additional_rent_start = Term(None, t.additional_rent_start.section, t.blocked["additional_rent_start"])
+    # base years: one per category
+    keep = []
+    for i, b in enumerate((opex.get("recovery_details") or {}).get("base_years") or []):
+        if not isinstance(b, dict):
+            continue
+        ok = b.get("base_year") is None or use(f"base_year:{b.get('category')}",
+                                                f"opex.recovery_details.base_years[{i}].base_year",
+                                                b.get("base_year"), f"the {b.get('category') or ''} base year".replace("  ", " "))
+        if ok or not enforce:
+            keep.append(b)
+    t.base_years = keep
+    # shares: kept for choosing the one in force, marked when not confirmed (the reconciliation then holds it back)
+    shares = []
+    for i, s in enumerate(body.get("proportionate_shares") or []):
+        if not isinstance(s, dict):
+            continue
+        s = copy.copy(s)
+        for f in ("pct", "numerator_rsf", "denominator_rsf", "effective_start", "effective_end", "purposes"):
+            if s.get(f) in (None, [], ""):
+                continue
+            u = gate.use("lease", lid, f"proportionate_shares[{i}].{f}", s[f],
+                         what=f"the {s.get('defined_term') or 'proportionate share'}"
+                              + ("" if f == "pct" else f" ({f.replace('_', ' ')})"))
+            if not u.usable:
+                s["_blocked"] = u.label
+                break
+        shares.append(s)
+    t.shares = shares
+    # the lease date (capital compliance items) and document dates, in a copy of the record
+    raw = copy.deepcopy(body)
+    for k in ("lease_date", "execution_date", "lease_execution_date", "effective_date"):
+        cd = raw.get("critical_dates") or {}
+        v = prov(cd.get(k)).value
+        if v is not None and not use("lease_date", f"critical_dates.{k}", v, "the lease date") and enforce:
+            cd[k] = None
+    for i, d in enumerate(raw.get("documents") or []):
+        for k in ("document_date", "date"):
+            if isinstance(d, dict) and d.get(k) is not None and \
+                    not use("lease_date", f"documents[{i}].{k}", d[k], "the lease document's date") and enforce:
+                d[k] = None
+    t.raw = raw
+    return t
+
+
+def held(t: LeaseTerms, needs: tuple[str, ...]) -> list[str]:
+    """The labels of the held-back terms among `needs` (base_year:* matched by category)."""
+    return [lab for k, lab in t.blocked.items() if k in needs]
 
 
 def year_of(text: Any) -> int | None:
