@@ -246,6 +246,13 @@ statement deadlines / audit windows from `grp_records.calendar`. Output is a DRA
 - Tests: `python -m pytest tests/test_tenant_recon.py -q` (made-up records for every rule + a Rev Labs run when the
   sibling record copies exist).
 
+## Hosting (Azure Web App grp-cam)
+
+Deploys from `master` via `.github/workflows/master_grp-cam.yml` (setup in README "Azure hosting"). Plan
+`asp-grp-linux`, run-from-package (the package is read-only: never write under the app folder; use the temp folder or
+`/home/data`). `GRP_RECORDS_DB` is set, `GRP_RECORDS_SOURCE` is not (compare only). Tests + a headless AppTest run of
+`app.py` gate the deploy, so keep `app.py` importable with no lease records present.
+
 ## Known Limitations
 
 - `tie_tolerance_pct` / `tie_tolerance_dollars` are global per property, not
