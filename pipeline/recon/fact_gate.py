@@ -49,16 +49,44 @@ _TERMS = [
     "opex.permitted_capex_interest_factor",
     "taxes.tax_year", "taxes.tax_payment_timing",
 ]
+# Dict-valued terms: the leaves the reconciliation computes with or branches on (tier A, 2026-12-02). Scalar terms
+# have no leaves.
+_RT = ("duration_value", "duration_unit", "anchor", "direction")          # a ResponseTime that dates something
+_LEAVES = {
+    "critical_dates.rent_commencement_date": _RT,                           # ComputedDate (terms._date_term)
+    "critical_dates.opex_ye_statement_deadline": _RT, "opex.ye_statement_deadline": _RT,
+    "critical_dates.tenant_audit_request_deadline": _RT, "opex.audit_request_window": _RT,
+    "critical_dates.tenant_audit_completion_deadline": _RT, "opex.audit_completion_window": _RT,
+    "taxes.tax_payment_timing": _RT,
+    "opex.billing_objection_window": _RT,                                   # shown only (terms table): a time limit
+    "opex.ll_billing_lookback_limit": ("value", "unit"),                    # shown only (terms table): a time limit
+    "opex.management_fee": ("fee_pct", "form", "bases", "charged_as"),
+    "opex.gross_up": ("occupancy_pct", "full_occupancy", "variable_costs_only"),
+    "opex.controllable_expense_cap": ("cap_pct", "compounding", "base_year", "base_year_number", "first_capped_year",
+                                      "measured_on_tenant_share", "excluded_categories"),
+    "opex.audit_lookback": ("prior_periods",),                              # shown only (terms table): a count
+    "taxes.tax_year": ("start_month",),
+}
 _LISTS = [
     "parties_premises.stipulated_rentable_areas[*].rsf", "parties_premises.stipulated_rentable_areas[*].scope",
-    "opex.additional_rent_commencement[*]", "opex.additional_rent_commencement[*].*",
+    "opex.additional_rent_commencement[*]", "opex.additional_rent_commencement[*].start_date",
+    "opex.additional_rent_commencement[*].applies_to_suite_ids",
     "opex.recovery_details.base_years[*].base_year", "opex.recovery_details.base_years[*].category",
     "proportionate_shares[*].pct", "proportionate_shares[*].numerator_rsf", "proportionate_shares[*].denominator_rsf",
     "proportionate_shares[*].purposes", "proportionate_shares[*].effective_start",
     "proportionate_shares[*].effective_end", "documents[*].document_date", "documents[*].date",
 ]
-FACTS_USED: list[tuple[str, str]] = ([("lease", p) for p in _TERMS] + [("lease", p + ".*") for p in _TERMS]
+FACTS_USED: list[tuple[str, str]] = ([("lease", p) for p in _TERMS]
+                                     + [("lease", f"{p}.{x}") for p, xs in _LEAVES.items() for x in xs]
                                      + [("lease", p) for p in _LISTS])
+
+# Wording the reconciliation only shows (statement notes, the terms table): tier B, shown with a label, never blocked.
+_SHOWN = [
+    *[f"{p}.description" for p, xs in _LEAVES.items() if xs is _RT],        # duration_words prefers the words
+    "opex.audit_lookback.trigger", "taxes.tax_year.description",
+    "opex.additional_rent_commencement[*].trigger",
+]
+FACTS_SHOWN: list[tuple[str, str]] = [("lease", p) for p in _SHOWN]
 
 
 def _rx(pattern: str) -> re.Pattern:
