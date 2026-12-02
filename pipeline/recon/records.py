@@ -55,7 +55,23 @@ def refresh_from_store() -> str:
                "budget-schema": os.path.join(APP, "_schemas", "grp-budget-schema"),
                "property-schema": os.path.join(APP, "_schemas", "grp-property-schema")}
     sync = FolderSync(folders, may_rewrite=os.path.isdir(os.path.join(APP, "_schemas")))
-    return sync.refresh().note
+    note = sync.refresh().note
+    build_fact_gate()
+    return note
+
+
+def build_fact_gate() -> None:
+    """The fact gate (recon/fact_gate.py) for the lease records just synced, built with the store's db whether or not
+    GRP_RECORDS_SOURCE is 'store'. Never raises; on any error no gate is written."""
+    if not os.environ.get("GRP_RECORDS_DB"):
+        return
+    try:
+        from grp_records.sync import db_url  # noqa: PLC0415
+        from . import fact_gate  # noqa: PLC0415
+        fact_gate.build_and_write(db_url(), lease_bodies())
+    except Exception:  # noqa: BLE001
+        import logging  # noqa: PLC0415
+        logging.getLogger(__name__).exception("fact gate not built")
 
 
 def _load(path: str) -> dict:

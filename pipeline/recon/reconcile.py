@@ -22,7 +22,8 @@ from datetime import date
 
 from .account_map import AccountMapping
 from .pool import Pool, PoolLine
-from .terms import CAP_CATEGORY_LABELS, EXCLUSION_LABELS, LeaseTerms, Share, Term, year_of
+from .terms import (AREA_NEEDS, CAP_CATEGORY_LABELS, EXCLUSION_LABELS, OPEX_NEEDS, TAX_NEEDS, LeaseTerms, Share, Term,
+                    held, year_of)
 
 
 @dataclass
@@ -59,6 +60,7 @@ class CategoryResult:
     estimate_how: str = "not on file"
     balance: float | None = None   # tenant_amount - estimate (positive = tenant owes)
     skipped: list[str] = field(default_factory=list)
+    waiting: list[str] = field(default_factory=list)   # fact gate: lease terms not confirmed that this amount rests on
 
 
 @dataclass
@@ -136,6 +138,10 @@ def billed_fraction(t: LeaseTerms, start: date, end: date) -> tuple[float, str]:
 def share_for(t: LeaseTerms, purpose: str, start: date, end: date, inp: Inputs) -> tuple[Share | None, list[str]]:
     flags = []
     s = t.share_for(purpose, start, end)
+    if s and s.blocked:
+        if t.enforced:      # a share the lease states but not confirmed: never 0%, never one worked out instead
+            return None, [f"{s.blocked}. The share is not worked out from areas instead."]
+        return s, s.flags + [s.blocked]
     if s:
         return s, s.flags
     # nothing stated: work one out from areas. Yardi governs areas; the lease's stipulated areas are compared.
@@ -456,6 +462,18 @@ def _finish(res: CategoryResult, share: Share | None, frac: float, frac_how: str
         res.balance = round(res.tenant_amount - est, 2)
 
 
+def _hold(res: CategoryResult, waits: list[str], enforce: bool) -> None:
+    """Fact gate: under enforce the amount is not worked out and says which term it waits on (a blocked cap never
+    means 'no cap', a blocked share never bills 0%); under grace the amount stands and is labelled."""
+    res.waiting = waits
+    more = f" (and {len(waits) - 1} more term{'s' if len(waits) > 2 else ''} not confirmed)" if len(waits) > 1 else ""
+    if enforce:
+        res.tenant_amount = res.balance = res.billable_pool = None
+        res.skipped.insert(0, f"{res.category} not worked out: {waits[0]}{more}")
+    else:
+        res.skipped.insert(0, f"Worked out during the grace period, but: {waits[0]}{more}")
+
+
 def reconcile_tenant(t: LeaseTerms, pool: Pool, amap: dict[str, AccountMapping], inp: Inputs,
                      start: date | None = None, end: date | None = None) -> TenantResult:
     start = start or date(pool.year, 1, 1)
@@ -470,6 +488,18 @@ def reconcile_tenant(t: LeaseTerms, pool: Pool, amap: dict[str, AccountMapping],
     est = inp.estimates.get(t.lease_id) or (inp.estimates.get(t.yardi_lease_id) if t.yardi_lease_id else None) or {}
     _finish(opex, o_share, frac, frac_how, est.get("opex"), inp.estimates_how)
     _finish(taxes, x_share, frac, frac_how, est.get("taxes"), inp.estimates_how)
+    # the fact gate: an amount resting on a lease term that is not confirmed is not worked out (grace: labelled)
+    for res, needs, purpose in ((opex, OPEX_NEEDS, "operating_expenses"), (taxes, TAX_NEEDS, "taxes")):
+        if frac == 0.0:     # outside the term by its (usable) dates: nothing is owed whatever the other terms say
+            break
+        w = held(t, needs)
+        stated = t.share_for(purpose, start, end)
+        if stated is not None and stated.blocked:
+            w.append(stated.blocked)
+        elif stated is None and not (inp.yardi_area.get(t.lease_id) and inp.yardi_building_rsf):
+            w += held(t, AREA_NEEDS)
+        if w:
+            _hold(res, list(dict.fromkeys(w)), t.enforced)
 
     unconfirmed = [a for a, m in amap.items() if not m.confirmed]
     if unconfirmed:
@@ -489,6 +519,16 @@ def reconcile_tenant(t: LeaseTerms, pool: Pool, amap: dict[str, AccountMapping],
         why = "Lease terms applied as recorded; a person checks and sends."
         if t.opex_structure.value not in ("triple_net", "base_year", "modified_gross", None):
             flags.append(f"Operating-expense structure '{t.opex_structure.value}' - check the lease text before sending.")
+    waits = list(dict.fromkeys(opex.waiting + taxes.waiting))
+    if waits and frac > 0:
+        if t.enforced:
+            status = "waiting on confirmation"
+            why = (f"{len(waits)} lease term{'s' if len(waits) != 1 else ''} this statement rests on "
+                   f"{'are' if len(waits) != 1 else 'is'} not confirmed, so the amounts resting on "
+                   f"{'them' if len(waits) != 1 else 'it'} are not worked out: " + "; ".join(waits[:3])
+                   + (f" (and {len(waits) - 3} more)" if len(waits) > 3 else "") + ".")
+        else:
+            flags += waits
     if t.lifecycle and t.lifecycle not in ("active",) and frac > 0:
         flags.append(f"Lease status is '{t.lifecycle}'.")
     if t.excluded and "other_describe" in t.excluded:
@@ -519,6 +559,11 @@ def property_check(results: list[TenantResult], pool: Pool) -> PropertyCheck:
     if tax_billed:
         notes.append(f"Real estate taxes: tenants' worked-out total {_f(tx)} vs recovery income booked {_f(tax_billed)}"
                      f" -> {_f(tx - tax_billed)}.")
+    waiting = [r for r in results if r.status == "waiting on confirmation"]
+    if waiting:
+        notes.append(f"{len(waiting)} tenant(s) not worked out because lease terms they rest on are not confirmed "
+                     f"({', '.join(r.tenant for r in waiting)}): left out of the tenants' totals above, not counted "
+                     f"as $0.")
     py = {k: v for k, v in pool.recovery_billed.items() if " py" in k.lower()}
     if py:
         notes.append("Prior-year adjustments booked in the year (not part of this year's estimates): "

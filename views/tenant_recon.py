@@ -10,7 +10,7 @@ import streamlit as st
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pipeline"))
 
-from recon import account_map, capital, dates, pool as poolmod, records, statements  # noqa: E402
+from recon import account_map, capital, dates, fact_gate, pool as poolmod, records, statements  # noqa: E402
 from recon.reconcile import Inputs, accrual, property_check, reconcile_tenant  # noqa: E402
 from recon.terms import read_terms  # noqa: E402
 
@@ -54,7 +54,18 @@ def render():
                               min_value=0.0, max_value=100.0, value=0.0, step=0.1)
 
     pool = poolmod.from_budget_actual(pools[year])
-    terms = [read_terms(b) for b in bodies if b.get("property_id") == prop]
+    gate = fact_gate.load()
+    st.caption(gate.status_line())
+    terms = [read_terms(b, gate) for b in bodies if b.get("property_id") == prop]
+    held = [(t.tenant, lab) for t in terms for lab in t.blocked.values()]
+    if held:
+        enforce = gate.current_mode() == "enforce"
+        st.warning(f"{len(held)} lease term{'s' if len(held) != 1 else ''} this reconciliation uses "
+                   f"{'are' if len(held) != 1 else 'is'} not confirmed"
+                   + (": the amounts resting on them are not worked out (never $0, never 'no cap')." if enforce
+                      else ": they are used during the grace period and labelled."))
+        with st.expander("Which terms, and why"):
+            st.markdown("\n".join(f"- {tn}: {lab}" for tn, lab in held))
     inp = Inputs(occupancy_pct={year: occ} if occ else {},
                  other_pools={y: poolmod.from_budget_actual(r) for y, r in pools.items() if y != year})
     inp.yardi_building_rsf, inp.yardi_building_rsf_how = records.building_rsf(prop)
@@ -93,7 +104,8 @@ def render():
                     else "estimates not on file")
         st.dataframe([{
             "Tenant": r.tenant, "Status": r.status,
-            "Opex share": f"{r.opex.share.pct:.2f}%" if r.opex.share else "not stated",
+            "Opex share": f"{r.opex.share.pct:.2f}%" if r.opex.share else
+                          "not confirmed" if r.opex.waiting else "not stated",
             "Opex": _money(r.opex.tenant_amount), "Opex billed": _money(r.opex.estimate),
             "Taxes": _money(r.taxes.tenant_amount), "Taxes billed": _money(r.taxes.estimate),
             "Due / (credit)": _money(r.balance)} for r in results], hide_index=True, width="stretch")
@@ -116,7 +128,7 @@ def render():
         if q != 12:
             st.subheader(f"True-up accrual through {through}")
             st.dataframe(accrual(results), hide_index=True, width="stretch")
-        rows = dates.dates_for([b for b in bodies if b.get("property_id") == prop], date.today())
+        rows = dates.dates_for([b for b in bodies if b.get("property_id") == prop], date.today(), gate=gate)
         wb = statements.build_workbook(results, amap, pool.source, f"{year}" + ("" if q == 12 else f" through {through}"),
                                        chk, rows, dates.terms_table(terms), area_notes, prop)
         st.download_button("Download draft statements (.xlsx)", wb,
@@ -156,7 +168,7 @@ def render():
                 v = st.date_input(f"{t.tenant}: {year} statement sent", value=None, key=f"sent_{t.lease_id}")
                 if v:
                     sent[t.lease_id] = v
-        rows = dates.dates_for([b for b in bodies if b.get("property_id") == prop], date.today(), sent)
+        rows = dates.dates_for([b for b in bodies if b.get("property_id") == prop], date.today(), sent, gate)
         st.dataframe([{"Date": r.date.isoformat() if r.date else "not dated yet", "Tenant": r.tenant,
                        "What": r.what, "How known": (f"waiting on: {r.waiting_on}" if r.waiting_on else r.how_known)}
                       for r in rows], hide_index=True, width="stretch")

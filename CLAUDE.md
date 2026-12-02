@@ -242,6 +242,12 @@ statement deadlines / audit windows from `grp_records.calendar`. Output is a DRA
   operating-expense terms in its record gets an "indicative" result, never a draft statement. Shares the lease does
   not state are worked out from Yardi areas (Yardi governs areas) and the lease's stipulated building area is shown
   beside them.
+- Fact gate (safeguard layer 4, 2026-12-01; `recon/fact_gate.py`, rule in `grp_records.usable`): after the store
+  sync the gate is built for the lease records (with `GRP_RECORDS_DB`) and written to `CAM_FACT_GATE_DIR` (default
+  `_schemas/` on a deploy, else `.fact_gate/`). `read_terms(body, gate)` holds back terms that are not confirmed; an
+  amount resting on one (cap, share, exclusions, fee, gross-up, base year, dates) is not worked out and says which -
+  a blocked cap never means "no cap", a blocked share never bills 0% or falls back to areas. Status "waiting on
+  confirmation". `GRP_FACT_GATE` = enforce (default) / `grace:YYYY-MM-DD` / off. `FACTS_USED` lists every field read.
 - CLI: `python scripts/run_tenant_recon.py --property revlabs --year 2025 --tenancy-schedule <xlsx> --out <xlsx>`.
 - Tests: `python -m pytest tests/test_tenant_recon.py -q` (made-up records for every rule + a Rev Labs run when the
   sibling record copies exist).

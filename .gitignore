@@ -8,3 +8,4 @@ __pycache__/
 !data/**
 .env
 .claude/settings.local.json
+.fact_gate/
